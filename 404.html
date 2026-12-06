@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>隨峰而趣</title>
+<script>
+// 舊網址 /ray-site/... 自動轉到新網址；其他找不到的頁面回首頁
+var p = location.pathname.replace(/^\/ray-site(\/|$)/, '/');
+location.replace((p === location.pathname ? '/' : p) + location.search + location.hash);
+</script>

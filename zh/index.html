@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>隨峰而趣</title>
+<style>
+:root{color-scheme:light}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:#fbf6ec;color:#4a3b2c;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;padding:16px;box-sizing:border-box}
+form{background:#fffdf8;border:2px solid #c9b79c;border-radius:18px;padding:28px 24px;width:100%;max-width:340px;box-shadow:0 6px 20px rgba(90,70,40,.12);text-align:center}
+h1{font-size:22px;margin:0 0 6px}
+p{margin:0 0 18px;font-size:15px;color:#7a6a55}
+input[type=password]{width:100%;box-sizing:border-box;font-size:18px;padding:12px;border:1.5px solid #c9b79c;border-radius:10px;background:#fff}
+label{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0;font-size:15px}
+button{width:100%;font-size:18px;padding:12px;border:0;border-radius:10px;background:#b5734a;color:#fff;cursor:pointer}
+#err{color:#b3261e;min-height:1.4em;margin-top:12px;font-size:15px}
+</style>
+</head>
+<body>
+<form id="f" hidden>
+  <h1>🔒 隨峰而趣</h1>
+  <p>這是私人網站，請輸入密碼</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="密碼" required>
+  <label><input id="rem" type="checkbox" checked> 在這台裝置記住我</label>
+  <button>打開網站</button>
+  <div id="err"></div>
+</form>
+<script>
+(function(){
+var SALT="HFrmfgCituN2PXM/YGKA4g==", IV="Ga+KeL2Ag9gOOSni", DATA="25VORzvhZ6RJyM9q6F2DxcChTeSfzVNBHH4S5s4L4Vvuqcn3Jx0pvD7DQGJyvMLHvsteLBfuaZAVqWefq2veaD5wmeOMpjyhJEB7SCj2uh8AuDSqzjrNSmz+sc1o0X14iO3T7xZUSzLvUbCfRcb6A/2S72cC6g4qOsBrurQzGIR2MbfGP6+eaH5M13a16CpwLEt7k0Kt4p/ENhTx2d/GJd63jus/3ZEPqmj2p7OYU86mBaZvkriF+fyJANKO9YHS9l+CcZlLZX8YqbFZeOjyethQ1tB0w88mzxYcki4yko/WO+g+d8+XDGosUSbdwTIdh+XMui2bsmABnj8TSANXVfl+9T30GTOvFun/6e7Qql8goiCHCr4=", ITER=600000, KEY="rf-lock-key";
+function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function show(html){document.open();document.write(html);document.close();}
+async function dec(raw){
+  var k=await crypto.subtle.importKey("raw",raw,"AES-GCM",false,["decrypt"]);
+  var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(IV)},k,b64(DATA));
+  return new TextDecoder().decode(pt);
+}
+async function derive(pw){
+  var base=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:b64(SALT),iterations:ITER,hash:"SHA-256"},base,256));
+}
+function saved(){try{return localStorage.getItem(KEY)||sessionStorage.getItem(KEY);}catch(e){return null;}}
+function save(raw,rem){var s=btoa(String.fromCharCode.apply(null,raw));
+  try{(rem?localStorage:sessionStorage).setItem(KEY,SALT+":"+s);}catch(e){}}
+async function start(){
+  var s=saved();
+  if(s&&s.indexOf(SALT+":")===0){
+    try{show(await dec(b64(s.slice(SALT.length+1))));return;}catch(e){}
+  }
+  try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);}catch(e){}
+  var f=document.getElementById("f");f.hidden=false;document.getElementById("pw").focus();
+  f.onsubmit=async function(ev){
+    ev.preventDefault();var err=document.getElementById("err");err.textContent="解鎖中…";
+    try{var raw=await derive(document.getElementById("pw").value);var html=await dec(raw);
+      save(raw,document.getElementById("rem").checked);show(html);}
+    catch(e){err.textContent="密碼不對，請再試一次";}
+  };
+}
+start();
+})();
+</script>
+<noscript>這個網站需要開啟 JavaScript 才能輸入密碼。</noscript>
+</body>
+</html>
