@@ -1,0 +1,221 @@
+# 隨峰而趣網站後台設定（Sveltia CMS）
+backend:
+  name: github
+  repo: d11522303/ray-site
+  branch: main
+  commit_messages:
+    create: "新增文章：{{slug}}"
+    update: "修改文章：{{slug}}"
+    delete: "刪除文章：{{slug}}"
+    uploadMedia: "上傳圖片：{{path}}"
+
+media_folder: images/uploads
+public_folder: images/uploads
+
+collections:
+  - name: settings
+    label: 網站設定
+    files:
+      - name: home
+        label: 首頁文字
+        file: content/home.yml
+        fields:
+          - { name: hero_image, label: 首頁照片, widget: image, required: false, hint: 放在首頁標題旁邊，邊緣會自動淡出。直的照片最好看。留空就不放照片 }
+          - { name: hero_alt, label: 照片說明（給看不到圖的人）, widget: string, required: false }
+          - { name: eyebrow, label: 標題上方的小字, widget: string }
+          - { name: headline, label: 大標題, widget: text, hint: 一行一句。想用黃色螢光筆標示的字，前後加上 * ，例如 *記得的事* }
+          - { name: intro, label: 介紹文字, widget: text, hint: 同樣可以用 *文字* 加上螢光筆效果 }
+          - { name: latest_title, label: 「最新文章」區塊標題, widget: string }
+          - { name: latest_count, label: 首頁顯示幾篇最新文章, widget: number, value_type: int, min: 2, max: 12, default: 6 }
+          - { name: topics_title, label: 「依主題閱讀」區塊標題, widget: string }
+      - name: series
+        label: 連載系列
+        file: content/series.yml
+        fields:
+          - name: series
+            label: 系列
+            label_singular: 系列
+            widget: list
+            hint: 每個系列會有一頁目錄，文章底下會出現「這個系列的上一篇／下一篇」。同一系列依日期由舊到新排列。可以拖曳調整系列順序
+            summary: "{{fields.name}}"
+            fields:
+              - { name: name, label: 系列名稱, widget: string }
+              - { name: intro, label: 系列介紹, widget: text, required: false }
+              - { name: title_has, label: 標題含有這些字就歸入, widget: list, required: false, hint: 例如「曼谷旅遊」。可以加好幾個，用逗號分開 }
+              - { name: detail_is, label: 或是「細分類」是這個名稱就歸入, widget: string, required: false, hint: 例如「考前陪跑解題」。可以留空 }
+              - { name: name_en, label: 英文系列名稱, widget: string, required: false }
+              - { name: intro_en, label: 英文系列介紹, widget: text, required: false }
+              - { name: id, label: 代號（英文小寫，網址用，建立後不要改）, widget: string, pattern: ['^[a-z0-9-]+$', '只能用英文小寫、數字和 -'] }
+      - name: about
+        label: 關於頁（HELLO）
+        file: content/about.yml
+        fields:
+          - { name: lead, label: 標題上方的小字, widget: string, required: false, hint: 例如 HELLO，留空就不顯示 }
+          - { name: title, label: 大標題, widget: string }
+          - { name: body, label: 自我介紹, widget: markdown, hint: 空一行就是新的段落 }
+          - name: boxes
+            label: 下方小卡片
+            label_singular: 卡片
+            widget: list
+            required: false
+            fields:
+              - { name: title, label: 卡片標題, widget: string }
+              - { name: text, label: 卡片內容, widget: markdown, hint: 按 Enter 換行；可以加連結 }
+          - { name: note, label: 最下方的小字備註, widget: string, required: false, hint: 留空就不顯示 }
+          - { name: cv_title, label: 簡歷區塊標題, widget: string, required: false }
+          - { name: cv_updated, label: 簡歷更新日期, widget: string, required: false, hint: 例如 2025.12.9 }
+          - name: cv
+            label: 簡歷分類
+            label_singular: 分類
+            widget: list
+            required: false
+            summary: "{{fields.group}}｜{{fields.title}}"
+            hint: 每個分類是一張卡片，例如學歷、教職經歷、證照。可以拖曳調整順序
+            fields:
+              - { name: title, label: 分類名稱, widget: string }
+              - name: group
+                label: 放在哪一大類
+                widget: select
+                options: [學經歷, 專業與榮譽, 研究與著作]
+              - { name: show, label: 先顯示幾筆, widget: number, value_type: int, min: 1, max: 30, required: false, hint: 其餘的收在「展開其餘」按鈕裡；留白就自動決定 }
+              - name: items
+                label: 項目
+                label_singular: 項目
+                widget: list
+                summary: "{{fields.year}}　{{fields.text}}"
+                fields:
+                  - { name: year, label: 年份或期間, widget: string, required: false, hint: 例如 2021.04～迄今，沒有可留白 }
+                  - { name: text, label: 內容, widget: text }
+                  - { name: note, label: 補充說明（小字）, widget: string, required: false, hint: 例如證號、中文題目、擔任角色 }
+  - name: settings_en
+    label: 英文版設定 English
+    files:
+      - name: home
+        label: 英文首頁文字
+        file: content/en/home.yml
+        fields:
+          - { name: eyebrow, label: 標題上方的小字, widget: string }
+          - { name: headline, label: 大標題, widget: text, hint: 一行一句。想用黃色螢光筆標示的字，前後加上 * ，例如 *記得的事* }
+          - { name: intro, label: 介紹文字, widget: text, hint: 同樣可以用 *文字* 加上螢光筆效果 }
+          - { name: latest_title, label: 「最新文章」區塊標題, widget: string }
+          - { name: latest_count, label: 首頁顯示幾篇最新文章, widget: number, value_type: int, min: 2, max: 12, default: 6 }
+          - { name: topics_title, label: 「依主題閱讀」區塊標題, widget: string }
+      - name: about
+        label: 英文關於頁
+        file: content/en/about.yml
+        fields:
+          - { name: lead, label: 標題上方的小字, widget: string, required: false, hint: 例如 HELLO，留空就不顯示 }
+          - { name: title, label: 大標題, widget: string }
+          - { name: body, label: 自我介紹, widget: markdown, hint: 空一行就是新的段落 }
+          - name: boxes
+            label: 下方小卡片
+            label_singular: 卡片
+            widget: list
+            required: false
+            fields:
+              - { name: title, label: 卡片標題, widget: string }
+              - { name: text, label: 卡片內容, widget: markdown, hint: 按 Enter 換行；可以加連結 }
+          - { name: note, label: 最下方的小字備註, widget: string, required: false, hint: 留空就不顯示 }
+          - { name: cv_title, label: 簡歷區塊標題, widget: string, required: false }
+          - { name: cv_updated, label: 簡歷更新日期, widget: string, required: false, hint: 例如 2025.12.9 }
+          - name: cv
+            label: 簡歷分類
+            label_singular: 分類
+            widget: list
+            required: false
+            summary: "{{fields.group}}｜{{fields.title}}"
+            hint: 每個分類是一張卡片，例如學歷、教職經歷、證照。可以拖曳調整順序
+            fields:
+              - { name: title, label: 分類名稱, widget: string }
+              - name: group
+                label: 放在哪一大類
+                widget: select
+                options: [Education & Career, Expertise & Honours, Research & Publications]
+              - { name: show, label: 先顯示幾筆, widget: number, value_type: int, min: 1, max: 30, required: false, hint: 其餘的收在「展開其餘」按鈕裡；留白就自動決定 }
+              - name: items
+                label: 項目
+                label_singular: 項目
+                widget: list
+                summary: "{{fields.year}}　{{fields.text}}"
+                fields:
+                  - { name: year, label: 年份或期間, widget: string, required: false, hint: 例如 2021.04～迄今，沒有可留白 }
+                  - { name: text, label: 內容, widget: text }
+                  - { name: note, label: 補充說明（小字）, widget: string, required: false, hint: 例如證號、中文題目、擔任角色 }
+  - name: articles
+    label: 文章
+    label_singular: 文章
+    folder: content/articles
+    extension: md
+    format: frontmatter
+    create: true
+    delete: true
+    slug: "{{year}}-{{month}}-{{day}}-w{{uuid_shorter}}"
+    summary: "{{date}}｜{{category}}／{{subcategory}}｜{{title}}"
+    sortable_fields: [date, title, category]
+    view_filters:
+      - { label: 已公開, field: published, pattern: true }
+      - { label: 未公開, field: published, pattern: false }
+      - { label: 證照考試, field: category, pattern: 證照考試 }
+      - { label: 技職教育, field: category, pattern: 技職教育 }
+      - { label: 旅行郵輪, field: category, pattern: 旅行郵輪 }
+      - { label: 每日晨讀, field: category, pattern: 每日晨讀 }
+      - { label: 遊戲學習, field: category, pattern: 遊戲學習 }
+      - { label: 生活記憶, field: category, pattern: 生活記憶 }
+      - { label: 理財情報, field: category, pattern: 理財情報 }
+      - { label: 老後提案, field: category, pattern: 老後提案 }
+      - { label: 學習歷程, field: category, pattern: 學習歷程 }
+    fields:
+      - { name: title, label: 標題, widget: string }
+      - name: date
+        label: 日期
+        widget: datetime
+        format: YYYY-MM-DD
+        time_format: false
+      - name: category
+        label: 分類
+        widget: select
+        options: [證照考試, 技職教育, 旅行郵輪, 每日晨讀, 遊戲學習, 生活記憶, 理財情報, 老後提案, 學習歷程]
+      - name: also
+        label: 其他分類（可複選）
+        widget: select
+        multiple: true
+        required: false
+        hint: 這篇文章也想出現在哪些分類？可以選好幾個。上面的「分類」是主要分類
+        options: [證照考試, 技職教育, 旅行郵輪, 每日晨讀, 遊戲學習, 生活記憶, 理財情報, 老後提案, 學習歷程]
+      - { name: subcategory, label: 子分類, widget: string, required: false, hint: 例如：導遊領隊、企業實習、我的旅行、家庭。打新的名稱就會多一個子分類 }
+      - { name: detail, label: 細分類, widget: string, required: false, hint: 例如：考前陪跑解題、高鐵實習、泰國曼谷。可以留空 }
+      - { name: series, label: 系列, widget: string, required: false, hint: 通常留空就好，網站會依「網站設定 → 連載系列」自動歸入。想手動放進某個系列，就填那個系列的名稱（要一字不差） }
+      - { name: published, label: 公開, widget: boolean, default: true, hint: 只控制中文版（/zh/）。英文版要到「英文版文章 English」裡開關 }
+      - name: source
+        label: 來源
+        widget: select
+        options: [網站, 方格子, Facebook]
+        default: 網站
+      - { name: source_url, label: 原文網址, widget: string, required: false }
+      - { name: excerpt, label: 摘要, widget: text, required: false, hint: 留空會自動用內文前幾句 }
+      - { name: note, label: 備註（不會顯示在網站上）, widget: string, required: false }
+      - { name: cover, label: 封面照片, widget: image, required: false, hint: 會放在文章最上面，也會變成文章列表上的小圖。按「選擇圖片」就能從電腦上傳 }
+      - name: photos
+        label: 相簿照片
+        label_singular: 照片
+        widget: list
+        required: false
+        hint: 會排在文章最下面。按「新增照片」一次加一張，可以拖曳調整順序
+        fields:
+          - { name: image, label: 照片, widget: image }
+          - { name: caption, label: 照片說明, widget: string, required: false }
+      - { name: body, label: 內文, widget: markdown, hint: 想把照片插在文章中間，把游標放在那一段，按工具列的「＋」再選「圖片」 }
+  - name: articles_en
+    label: 英文版文章 English
+    label_singular: 英文文章
+    folder: content/en/articles
+    extension: md
+    format: frontmatter
+    create: false
+    delete: true
+    summary: "{{slug}}｜{{title}}"
+    fields:
+      - { name: title, label: 英文標題, widget: string }
+      - { name: excerpt, label: 英文摘要, widget: text, required: false }
+      - { name: published, label: 在英文版公開, widget: boolean, default: true, hint: 英文版（網站首頁）只看這個開關；中文版看中文文章的「公開」，兩邊各自獨立 }
+      - { name: body, label: 英文內文, widget: markdown }
