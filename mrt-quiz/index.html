@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="logo.png"></head><body>
+<title>數理邏輯闖關</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: phone-first single column "boarding pass" screens; teacher view is a 16:9 two-column board. */
+:root{
+  --bg:#F3F2F0; --surface:#FFFFFF; --surface-2:#ECEAE7; --ink:#2C2D2F; --ink-2:#66676B; --line:#D9D7D3;
+  --orange:#E0670C; --orange-ink:#B9500A; --orange-soft:#FCE9DA; --charcoal:#38393C; --on-dark:#FFFFFF;
+  --ok:#1E8A4C; --ok-soft:#DFF2E6; --bad:#C2362C; --bad-soft:#FBE3E0; --gold:#E9A800;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-num:"Barlow Condensed","Arial Narrow","Noto Sans TC",sans-serif;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#1C1D1F; --surface:#28292C; --surface-2:#323337; --ink:#F1F0EE; --ink-2:#A8A9AD; --line:#3F4044;
+  --orange:#F07F22; --orange-ink:#FF9A45; --orange-soft:#3D2A1C; --charcoal:#111214; --on-dark:#FFFFFF;
+  --ok:#3DBE74; --ok-soft:#1D3527; --bad:#F0675C; --bad-soft:#3E2220; --gold:#FFC53A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1C1D1F; --surface:#28292C; --surface-2:#323337; --ink:#F1F0EE; --ink-2:#A8A9AD; --line:#3F4044;
+  --orange:#F07F22; --orange-ink:#FF9A45; --orange-soft:#3D2A1C; --charcoal:#111214; --on-dark:#FFFFFF;
+  --ok:#3DBE74; --ok-soft:#1D3527; --bad:#F0675C; --bad-soft:#3E2220; --gold:#FFC53A; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--charcoal)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--charcoal);color:var(--on-dark);border-bottom:4px solid var(--orange)}
+.bar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:52px;padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar-title{font-weight:700;font-size:15px;letter-spacing:.06em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coin-pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:99px;padding:3px 12px 3px 6px;font-size:20px;font-weight:700}
+.coin{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFE27A,var(--gold) 60%,#B07D00);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12);flex:none}
+.icon-btn{background:transparent;border:0;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--on-dark)}
+.icon-btn:hover{background:rgba(255,255,255,.1)}
+.icon-btn svg{width:22px;height:22px}
+
+main{max-width:560px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.screen{display:flex;flex-direction:column;gap:18px}
+
+/* home */
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding-top:8px}
+.logo{width:96px;height:96px;border-radius:50%;background:var(--surface);border:4px solid var(--orange);object-fit:contain;padding:6px}
+.eyebrow{font-size:13px;letter-spacing:.2em;color:var(--orange-ink);font-weight:700}
+h1{font-size:30px;line-height:1.25;margin:0;font-weight:900;text-wrap:balance}
+.lead{color:var(--ink-2);margin:0;font-size:15px}
+.card{background:var(--surface);border-radius:var(--r);padding:20px;border:1px solid var(--line)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:700;color:var(--ink-2);letter-spacing:.08em}
+.field input,textarea{font:inherit;font-size:18px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+.field input:focus,textarea:focus{border-color:var(--orange);outline:none}
+.form{display:flex;flex-direction:column;gap:14px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:15px 18px;font-size:18px;font-weight:700;letter-spacing:.06em;background:var(--orange);color:#fff;box-shadow:0 4px 0 var(--orange-ink)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--orange-ink)}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.err{color:var(--bad);font-size:14px;margin:0}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.rule{background:var(--surface);border-radius:12px;padding:10px 4px;border:1px solid var(--line)}
+.rule b{display:block;font-family:var(--f-num);font-size:28px;line-height:1.1;color:var(--orange-ink)}
+.rule span{font-size:12px;color:var(--ink-2)}
+.credits{text-align:center;font-size:13px;color:var(--ink-2);line-height:1.8;border-top:1px dashed var(--line);padding-top:14px}
+.credits b{color:var(--ink)}
+.store-note{font-size:12px;color:var(--ink-2);text-align:center}
+
+/* journey map */
+.ticket{background:var(--charcoal);color:var(--on-dark);border-radius:var(--r);padding:16px 18px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;position:relative;overflow:hidden}
+.ticket::after{content:"";position:absolute;right:0;top:0;bottom:0;width:8px;background:var(--orange)}
+.ticket small{opacity:.7;font-size:12px;letter-spacing:.12em}
+.ticket .who{font-size:20px;font-weight:700}
+.ticket .big{font-family:var(--f-num);font-size:40px;line-height:1;text-align:right;color:var(--gold)}
+.line{position:relative;display:flex;flex-direction:column;gap:0;padding-left:6px}
+.stop{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;padding:10px 0;position:relative}
+.stop::before{content:"";position:absolute;left:19px;top:0;bottom:0;width:6px;background:var(--line);z-index:0}
+.stop:first-child::before{top:50%}.stop:last-child::before{bottom:50%}
+.stop.done::before{background:var(--orange)}
+.dot{width:40px;height:40px;border-radius:50%;background:var(--surface);border:4px solid var(--line);z-index:1;display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:20px;color:var(--ink-2)}
+.stop.done .dot{background:var(--orange);border-color:var(--orange);color:#fff}
+.stop.now .dot{border-color:var(--orange);color:var(--orange-ink);box-shadow:0 0 0 6px var(--orange-soft)}
+.stop .nm{font-weight:700;font-size:17px;line-height:1.3}
+.stop .sb{font-size:13px;color:var(--ink-2)}
+.stop .cn{font-family:var(--f-num);font-size:20px;color:var(--ink-2);display:flex;align-items:center;gap:4px}
+.stop.done .cn{color:var(--ink)}
+
+/* quiz */
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--orange-soft);color:var(--orange-ink);font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px;letter-spacing:.06em}
+.tag.retake{background:var(--bad-soft);color:var(--bad)}
+.prog{font-family:var(--f-num);font-size:20px;color:var(--ink-2)}
+.timer{display:flex;align-items:center;gap:12px}
+.track{flex:1;height:12px;border-radius:99px;background:var(--surface-2);overflow:hidden}
+.fill{height:100%;background:var(--orange);border-radius:99px;transform-origin:left;transition:background .3s}
+.timer.hurry .fill{background:var(--bad)}
+.secs{font-family:var(--f-num);font-weight:700;font-size:34px;width:52px;text-align:right;line-height:1}
+.timer.hurry .secs{color:var(--bad);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.qtext{font-size:19px;line-height:1.75;font-weight:500;white-space:pre-wrap}
+.logo-wrap{position:relative;display:inline-block;align-self:center}
+.logo-wrap .ep{position:absolute;top:-4px;right:-14px;padding:4px 10px;border-radius:999px;background:var(--orange);color:#fff;border:3px solid var(--bg,#fff);font-family:var(--f-num);font-size:15px;font-weight:700;letter-spacing:.06em;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.src{font-size:12px;color:var(--ink-2);letter-spacing:.08em}
+.qtext.small{font-size:16px}
+.qfig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;overflow-x:auto;cursor:zoom-in}
+.qfig .qimg{display:block;width:100%;height:auto}
+.qfig.zoom{cursor:zoom-out}.qfig.zoom .qimg{width:190%;max-width:none}
+.opts.abcd{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts.abcd .opt{grid-template-columns:1fr;justify-items:center;padding:10px 4px}
+.opts.abcd .opt .k{width:44px;height:44px;font-size:24px}
+.stage-opts.abcd{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stage-q .qfig{max-width:1000px;cursor:default}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:12px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-size:17px;min-height:56px}
+.opt .k{width:34px;height:34px;border-radius:9px;background:var(--surface-2);display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:20px}
+.opt:hover:not([disabled]){border-color:var(--orange)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}.opt.wrong .k{background:var(--bad);color:#fff}
+.explain{border-radius:var(--r);padding:16px 18px;background:var(--surface);border:2px solid var(--bad);display:flex;flex-direction:column;gap:8px}
+.explain h3{margin:0;font-size:17px;color:var(--bad)}
+.explain p{margin:0;white-space:pre-wrap;line-height:1.8}
+.explain .ans{font-weight:700}
+.toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.8);background:var(--ok);color:#fff;font-weight:900;font-size:28px;padding:16px 30px;border-radius:16px;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+
+/* result */
+.stamp{align-self:center;border:5px solid var(--orange);color:var(--orange-ink);border-radius:12px;padding:8px 22px;font-weight:900;font-size:26px;letter-spacing:.2em;transform:rotate(-4deg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-family:var(--f-num);font-size:32px;line-height:1.1}
+.stat span{font-size:12px;color:var(--ink-2)}
+.wrong-list{margin:0;padding-left:20px;font-size:14px;color:var(--ink-2)}
+.center{text-align:center}
+.muted{color:var(--ink-2);font-size:14px;margin:0}
+.offer{background:var(--charcoal);color:var(--on-dark);border-radius:var(--r);padding:26px 22px;display:flex;flex-direction:column;gap:10px;text-align:center;border-top:8px solid var(--orange)}
+.offer h2{margin:0;font-size:28px;letter-spacing:.3em}
+.offer .total{font-family:var(--f-num);font-size:72px;line-height:1;color:var(--gold)}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+.count{font-size:13px;color:var(--ink-2);text-align:right}
+
+/* teacher */
+body.teacher .bar-in,body.teacher main{max-width:1400px}
+.tgrid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.tgrid{grid-template-columns:minmax(0,1fr)}}
+.qrcard{background:var(--surface);border-radius:var(--r);border:1px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.qrbox{width:100%;max-width:300px;aspect-ratio:1;background:#fff;border-radius:12px;padding:12px;border:6px solid var(--orange)}
+.qrbox svg{width:100%;height:100%;display:block}
+.url{font-size:13px;word-break:break-all;color:var(--ink-2)}
+.steps{text-align:left;margin:0;padding-left:22px;font-size:15px;display:flex;flex-direction:column;gap:4px}
+.linkedit{display:flex;gap:8px;width:100%}
+.linkedit input{flex:1;min-width:0;font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.linkedit button{border:0;border-radius:8px;background:var(--charcoal);color:var(--on-dark);padding:8px 12px;font-size:13px;font-weight:700}
+.tstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:600px){.tstats{grid-template-columns:repeat(2,1fr)}}
+.tstat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.tstat b{display:block;font-family:var(--f-num);font-size:40px;line-height:1.05}
+.tstat span{font-size:13px;color:var(--ink-2);letter-spacing:.08em}
+.tabs{display:flex;gap:6px}
+.tab{border:2px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 16px;font-weight:700;font-size:15px}
+.tab[aria-selected="true"]{background:var(--charcoal);color:var(--on-dark);border-color:var(--charcoal)}
+.board{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{font-size:13px;letter-spacing:.1em;color:var(--ink-2);text-align:left;padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap}
+tr.top1 td:first-child,tr.top2 td:first-child,tr.top3 td:first-child{color:var(--orange-ink)}
+.rank{font-family:var(--f-num);font-size:26px;font-weight:700;width:48px}
+.pips{display:flex;align-items:center;gap:0}
+.pip{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);background:var(--surface)}
+.pip.on{background:var(--orange);border-color:var(--orange)}
+.seg{width:14px;height:4px;background:var(--line)}.seg.on{background:var(--orange)}
+.stage{font-size:14px;font-weight:700}
+.stage.hired{color:var(--ok)}
+.empty{padding:40px 20px;text-align:center;color:var(--ink-2)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--orange);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.note b{font-size:14px}
+.note p{margin:0;white-space:pre-wrap;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--ok);display:inline-block}
+.banner{position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:4;background:var(--charcoal);color:var(--on-dark);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;border-left:6px solid var(--orange)}
+.live-tag{background:var(--bad);color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;letter-spacing:.1em}
+.wait{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:30px 10px}
+.wait .big{font-size:56px;font-family:var(--f-num);font-weight:700;color:var(--orange-ink);line-height:1}
+.spinner{width:42px;height:42px;border-radius:50%;border:5px solid var(--surface-2);border-top-color:var(--orange);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.opt.big{min-height:68px;font-size:18px}
+.opt.picked{border-color:var(--orange);background:var(--orange-soft)}
+.gain{font-family:var(--f-num);font-size:44px;font-weight:700;color:var(--gold);line-height:1}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctl select,.ctl input{font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.ctl .btn{width:auto;padding:10px 18px;font-size:16px}
+.stage-q{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:16px}
+.stage-q .qtext{font-size:26px;line-height:1.6}
+.stage-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:700px){.stage-opts{grid-template-columns:minmax(0,1fr)}}
+.sopt{position:relative;overflow:hidden;border:2px solid var(--line);border-radius:12px;padding:14px 16px;font-size:20px;display:flex;gap:12px;align-items:center;background:var(--surface)}
+.sopt .barfill{position:absolute;inset:0 auto 0 0;background:var(--orange-soft);z-index:0;transition:width .6s}
+.sopt > *:not(.barfill){position:relative;z-index:1}
+.sopt .k{width:36px;height:36px;border-radius:9px;background:var(--surface-2);display:grid;place-items:center;font-family:var(--f-num);font-weight:700;font-size:22px;flex:none}
+.sopt .cnt{margin-left:auto;font-family:var(--f-num);font-size:24px;font-weight:700}
+.sopt.right{border-color:var(--ok)}.sopt.right .barfill{background:var(--ok-soft)}.sopt.right .k{background:var(--ok);color:#fff}
+.bigtimer{font-family:var(--f-num);font-size:64px;font-weight:700;line-height:1}
+.bigtimer.hurry{color:var(--bad)}
+.acc{display:flex;align-items:center;gap:8px}
+.acc .t{flex:1;height:10px;border-radius:99px;background:var(--surface-2);overflow:hidden;min-width:80px}
+.acc .t i{display:block;height:100%;background:var(--orange)}
+.acc.low .t i{background:var(--bad)}
+.qshort{white-space:normal;max-width:520px;font-size:14px}
+.pinrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="bar"><div class="bar-in">
+  <span class="bar-title" id="barTitle">數理邏輯闖關</span>
+  <span class="coin-pill" id="coinPill" hidden><span class="coin"></span><span class="num" id="coinNum">0</span></span>
+  <button class="icon-btn" id="muteBtn" aria-label="音樂開關" title="音樂開關"></button>
+</div></header>
+<main id="app"></main>
+<div class="toast" id="toast">答對了！</div>
+
+<script src="config.js"></script>
+<script>/* qrcode-generator 1.4.4 (MIT, Kazuhiko Arase) */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="<\/tr>"}return e+="<\/tbody>",e+="<\/table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"<\/title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"<\/description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="<\/svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+</script>
+<script>
+/* 空間挑戰：智力測驗參考題本「空間關係」圖形題，每次隨機抽 10 題 */
+const SP_SET = {U5:'題本第五單元', T1:'題本模擬一', T2:'題本模擬二', T3:'題本模擬三', T4:'題本模擬四'};
+const SP_TYPE = {
+  v:{q:'左邊是某個立體的「俯視圖」和「右側視圖」，哪一個選項是這個立體？',
+     e:'解題步驟：\n①看俯視圖：從正上方往下看，外框形狀和裡面的分割線要一致。\n②看右側視圖：從右邊看過去，高低、分層要一致。\n③逐一刪去：只要有一個視圖對不上就刪掉。\n正確答案 (#)，從上面看、從右邊看都和題目一致。'},
+  s:{q:'左邊的圖形再加上哪一塊，就能拼成 4×4 的正方形？（可以旋轉，不能翻面）',
+     e:'解題步驟：\n①先數格子：4×4 共 16 格，算出左邊已有幾格、還缺幾格，格數不對的選項直接刪掉。\n②在腦中把左邊幾塊拼成正方形的一角，看出空缺的形狀。\n③把剩下的選項旋轉（不能翻面）去比對空缺。\n正確答案 (#)，加進去剛好補滿 16 格。'},
+  f:{q:'把圖沿著線摺起來（或把立體展開），會對應到哪一個選項？',
+     e:'解題步驟：\n①先找相對的面：展開圖上隔一格的兩個面，摺好後會在對面，不會相鄰。\n②再看圖案（線條、塗黑的部分）朝哪個方向、旁邊接的是哪一面。\n③相對面同時出現，或圖案方向不對的選項就刪掉。\n正確答案 (#)。'}
+};
+const SPATIAL = [["U5-01","v",1],["U5-02","v",2],["U5-03","v",2],["U5-04","s",1],["U5-05","s",2],["U5-06","s",2],["U5-07","f",2],["U5-08","f",2],["U5-09","f",2],["U5-10","f",3],["T1-60","v",0],["T1-61","v",2],["T1-62","v",3],["T1-63","v",0],["T1-64","v",1],["T1-65","s",0],["T1-66","s",2],["T1-67","s",0],["T1-68","s",2],["T1-69","s",3],["T2-60","v",0],["T2-61","v",3],["T2-62","v",1],["T2-63","v",2],["T2-64","v",0],["T2-65","s",0],["T2-66","s",1],["T2-67","s",2],["T2-68","s",0],["T2-69","s",3],["T3-60","v",2],["T3-61","v",2],["T3-62","v",3],["T3-63","v",0],["T3-64","v",2],["T3-65","s",2],["T3-66","s",0],["T3-67","s",3],["T3-68","s",1],["T3-69","s",3],["T4-60","v",0],["T4-61","v",2],["T4-62","v",0],["T4-63","v",2],["T4-64","v",2],["T4-65","s",0],["T4-66","s",3],["T4-67","s",1],["T4-68","s",0],["T4-69","s",2]].map(([id,t,a]) => ({src:'空間-' + id, srcText: SP_SET[id.slice(0,2)] + '第 ' + (+id.slice(3)) + ' 題', img:'spatial/' + id + '.webp', t, q:SP_TYPE[t].q, o:['A','B','C','D'], a, e:SP_TYPE[t].e.replace('#','ABCD'[a])}));
+const SP_FLAT = SPATIAL.filter(q => q.t !== 'v');   // 拼正方形＋展開圖 27 題
+const SP_SOLID = SPATIAL.filter(q => q.t === 'v');  // 立體視圖 23 題
+const LEVELS = [
+ {name:"報名審查", sub:"比例、百分比與基本運算", qs:[
+  {src:"115-19", q:"為了加強環境衛生，某維護中心需要將高濃度消毒原液與清水以 1：9 的體積比例混合成稀釋消毒液。若現有 500 毫升的消毒原液，請問總共可以調配出多少毫升的稀釋消毒液？", o:["4,500 毫升","5,000 毫升","5,500 毫升","6,000 毫升"], a:1,
+   e:"原液：清水 = 1：9，所以清水要 500 × 9 = 4,500 毫升。\n稀釋液總量是「原液＋清水」= 500 + 4,500 = 5,000 毫升。\n陷阱：4,500 只是清水的量。"},
+  {src:"115-20", q:"某行政單位本月需撥發總計 600 份報表封套給三個科室。已知總務科領取了總數的 40%，人事科領取了 250 份，剩下的則撥發給會計科。請問會計科本月領取的報表封套共有多少份？", o:["90 份","110 份","150 份","240 份"], a:1,
+   e:"總務科：600 × 40% = 240 份。\n會計科：600 − 240 − 250 = 110 份。"},
+  {src:"114-10", q:"用 1、2、3、4 四個數字，可以組成多少個數字不重複的「二位數」？", o:["6 個","12 個","16 個","24 個"], a:1,
+   e:"十位數有 4 種選法，個位數不能和十位重複，剩 3 種。\n4 × 3 = 12 個。"},
+  {src:"114-8", q:"在地圖上，甲、乙兩地的直線距離是 5 公分。若該地圖的比例尺是 1:200000，請問甲、乙兩地的實際直線距離是多少公里？", o:["1 公里","5 公里","10 公里","20 公里"], a:2,
+   e:"實際距離 = 5 × 200,000 = 1,000,000 公分。\n1 公里 = 100,000 公分，所以是 1,000,000 ÷ 100,000 = 10 公里。"},
+  {src:"114-4", q:"同時能被 6 和 8 整除的最小三位正整數是多少？", o:["108","120","144","168"], a:1,
+   e:"同時被 6 和 8 整除 = 是 6 和 8 的最小公倍數 24 的倍數。\n24 的倍數：24、48、72、96、120…，最小的三位數是 120。\n（108 不能被 8 整除。）"},
+  {src:"114-2", q:"某商品成本為 200 元，店家先以成本加價 50% 作為定價，後來因為促銷活動，再以定價打 8 折出售。請問售出該商品最終是賺了多少元還是賠了多少元？", o:["賺了 40 元","賠了 40 元","賺了 60 元","賠了 60 元"], a:0,
+   e:"定價 = 200 × 1.5 = 300 元。\n售價 = 300 × 0.8 = 240 元。\n240 − 200 = 賺 40 元。"},
+  {src:"115-18", q:"小華在處理一份採購清單時看錯了操作指示，他將一個正整數先加上 5 後再除以 2，得到的最終結果是 15。後來他發現正確的操作應該是要將該正整數先乘以 2 後再減去 5。請問，正確的計算結果應該是多少？", o:["15","25","45","55"], a:2,
+   e:"倒推原數：15 × 2 = 30，30 − 5 = 25，原數是 25。\n正確操作：25 × 2 − 5 = 45。"},
+  {src:"114-3", q:"一個長方形的周長是 56 公分，且其長與寬的比是 4:3。請問這個長方形的面積是多少平方公分？", o:["180 平方公分","192 平方公分","200 平方公分","216 平方公分"], a:1,
+   e:"長＋寬 = 56 ÷ 2 = 28 公分。\n按 4:3 分：長 = 28 × 4/7 = 16，寬 = 28 × 3/7 = 12。\n面積 = 16 × 12 = 192 平方公分。"}
+ ]},
+ {name:"空間挑戰（一）", sub:"平面拼圖與展開圖", pick:10, qs:SP_FLAT},
+ {name:"筆試初選", sub:"平均、倍數與規律", qs:[
+  {src:"114-5", q:"某班級前 10 位學生的數學平均分數是 85 分，後 15 位學生的平均分數是 78 分。請問該班級這 25 位學生的數學總平均分數是多少分？", o:["80.2 分","80.8 分","81.5 分","82.0 分"], a:1,
+   e:"總分 = 10 × 85 + 15 × 78 = 850 + 1,170 = 2,020。\n平均 = 2,020 ÷ 25 = 80.8 分。\n注意不能直接把 85 和 78 相加除以 2，因為兩組人數不同。"},
+  {src:"115-6", q:"某行政大樓的電梯從 1 樓運行至 6 樓共需 15 秒。若電梯在各樓層間均維持固定速度且不計停靠時間（每層樓間距均相等），請問該電梯從 1 樓運行至 12 樓共需多少秒？", o:["30 秒","33 秒","36 秒","40 秒"], a:1,
+   e:"1 樓到 6 樓只經過 5 段樓層間距，每段 15 ÷ 5 = 3 秒。\n1 樓到 12 樓經過 11 段，11 × 3 = 33 秒。\n陷阱：以為 6 層樓就是 6 段。"},
+  {src:"115-14", q:"行政組購買了每瓶 80 元的 A 品牌清潔劑與每瓶 120 元的 B 品牌清潔劑，共計購買 10 瓶，總花費為 960 元。請問 A 品牌清潔劑購買了多少瓶？", o:["4 瓶","5 瓶","6 瓶","7 瓶"], a:2,
+   e:"假設 10 瓶都是 B：10 × 120 = 1,200 元，比實際多 240 元。\n每把 1 瓶 B 換成 A 便宜 40 元，240 ÷ 40 = 6 瓶 A。\n驗算：6 × 80 + 4 × 120 = 480 + 480 = 960 ✔"},
+  {src:"114-7", q:"將一筆獎金分給甲、乙、丙三人。已知甲分得的金額是乙的 2 倍，乙分得的金額是丙的 3 倍。若最後甲比丙多拿了 900 元，請問這筆獎金總額是多少元？", o:["1440 元","1620 元","1800 元","1980 元"], a:2,
+   e:"設丙 = x，乙 = 3x，甲 = 2 × 3x = 6x。\n甲 − 丙 = 5x = 900，x = 180。\n總額 = 6x + 3x + x = 10x = 1,800 元。"},
+  {src:"114-13", q:"一串珠子按照「紅-紅-黃-藍-綠」的順序重複排列（即 紅紅黃藍綠 紅紅黃藍綠 ...）。請問從左邊數起，第 100 顆珠子是什麼顏色？", o:["紅色","黃色","藍色","綠色"], a:3,
+   e:"每 5 顆一循環。100 ÷ 5 = 20 餘 0。\n餘 0 代表剛好是一個循環的最後一顆，也就是第 5 顆「綠色」。"},
+  {src:"114-18", q:"一個由 27 個相同小正方體組成的大正方體（排列方式為 3x3x3）。若將大正方體的每一個外表面都塗上紅色，請問有多少個小正方體是恰好有兩個面被塗上紅色？", o:["6 個","8 個","12 個","18 個"], a:2,
+   e:"三面塗色的在 8 個角上；兩面塗色的在「稜」的中間。\n正方體有 12 條稜，3×3×3 每條稜中間各 1 個，共 12 個。"},
+  {src:"115-23", q:"某捷運系統中有 A、B、C、D 四個站點：A↔B 雙向通行；B→C 單向；C→D 單向；D→A 單向。請問，從站點 D 出發，最少需經過幾「段」轉乘路徑才能抵達站點 C？", o:["1 段","2 段","3 段","無法抵達"], a:2,
+   e:"從 D 只能走 D→A。\nA 只能到 B（A↔B），B 再走 B→C。\n路線 D→A→B→C，共 3 段。"},
+  {src:"114-12", q:"一個水龍頭單獨注滿一個空水池需要 8 小時，同時該水池底部的排水孔單獨將滿池水排空需要 12 小時。若水池原是空的，現在將水龍頭和排水孔同時開啟，請問需要多少小時才能將水池剛好注滿？", o:["16 小時","20 小時","24 小時","30 小時"], a:2,
+   e:"水龍頭每小時注入 1/8 池，排水孔每小時排出 1/12 池。\n每小時淨增加 1/8 − 1/12 = 3/24 − 2/24 = 1/24 池。\n所以要 24 小時。"}
+ ]},
+ {name:"空間挑戰（二）", sub:"俯視圖、側視圖與立體", pick:10, qs:SP_SOLID},
+ {name:"筆試複選", sub:"方程式、集合與排列組合", qs:[
+  {src:"114-17", q:"某班級有 50 位學生，調查他們對 A、B 兩電影的喜好度。喜歡 A 電影的有 30 人，喜歡 B 電影的有 25 人，兩部電影都喜歡的有 12 人。請問有多少學生是兩部電影都不喜歡的？", o:["5 人","7 人","10 人","12 人"], a:1,
+   e:"至少喜歡一部 = 30 + 25 − 12 = 43 人（兩部都喜歡的被重複算了一次）。\n兩部都不喜歡 = 50 − 43 = 7 人。"},
+  {src:"114-1", q:"甲、乙兩人合作一項工程，甲獨自做需要 12 天完成，乙獨自做需要 15 天完成。兩人先合作 4 天後，甲因故離開，由乙繼續獨自做。請問乙在甲離開後，還需要多少天才能完成剩下的工程？", o:["5 天","6 天","7 天","8 天"], a:1,
+   e:"把工程設為 60（12 和 15 的公倍數）：甲每天做 5，乙每天做 4。\n合作 4 天完成 (5+4) × 4 = 36，剩 24。\n乙獨做 24 ÷ 4 = 6 天。"},
+  {src:"115-24", q:"大型運輸板箱內部空間為長 60、寬 40、高 20 公分。小型零件盒尺寸為長 15、寬 10、高 10 公分。若所有零件盒都必須以相同的方向整齊堆疊，且不得超出板箱邊界，請問最多可以完整裝入多少個？", o:["16 個","24 個","32 個","48 個"], a:2,
+   e:"試各種擺法（15 公分那邊放哪個方向）：\n‧15 對 60：4 × (40÷10=4) × (20÷10=2) = 32 個\n‧15 對 40：40÷15 只能放 2，6 × 2 × 2 = 24 個\n‧15 對 20：只能放 1，6 × 4 × 1 = 24 個\n最多 32 個。"},
+  {src:"114-14", q:"有一個二位數，其十位數字與個位數字的和是 9。若將其十位數字與個位數字對調，得到的新數比原來的數大 27。求原來的二位數是多少？", o:["27","36","45","63"], a:1,
+   e:"設原數十位 a、個位 b：a + b = 9。\n對調後差 = (10b + a) − (10a + b) = 9(b − a) = 27，所以 b − a = 3。\n解得 a = 3、b = 6，原數是 36。驗算 63 − 36 = 27 ✔"},
+  {src:"114-20", q:"用一段長度為 36 公尺的繩子圍成一個長方形花圃，要求長和寬都必須是整數公尺。請問能圍出的最大面積是多少平方公尺？", o:["72 平方公尺","77 平方公尺","80 平方公尺","81 平方公尺"], a:3,
+   e:"長＋寬 = 36 ÷ 2 = 18。\n周長固定時，長寬越接近面積越大；9 × 9 = 81 最大。\n（正方形也是一種長方形。）"},
+  {src:"115-5", q:"已知匯率：1 單位 A 可兌換 4.0 單位 B；1 單位 B 可兌換 0.1 單位 C；1 單位 C 可兌換 2.6 單位 A。若手頭有 1000 單位 A，依「A → B → C → A」的順序連續換算，最後換回 A 時，總金額比初始增加或減少多少百分比？", o:["減少 4%","增加 4%","增加 2.6%","減少 10%"], a:1,
+   e:"1000 A → 4,000 B → 400 C → 400 × 2.6 = 1,040 A。\n(1,040 − 1,000) ÷ 1,000 = 增加 4%。"},
+  {src:"115-13", q:"某行政部門要從 5 位員工（A、B、C、D、E）中選出 3 位組成臨時考察團，但員工 A 與員工 B 不能同時出現在考察團中。請問總共有多少種不同的組團方案？", o:["6 種","7 種","8 種","10 種"], a:1,
+   e:"不限制時：C(5,3) = 10 種。\nA、B 同時入選：再從 C、D、E 選 1 人，有 3 種。\n10 − 3 = 7 種。"},
+  {src:"114-6", q:"一個不透明的袋中有 4 顆紅球和 6 顆白球。連續從袋中取出兩球（取出後不放回），請問兩球皆為紅球的機率是多少？", o:["2/15","4/25","1/5","6/25"], a:0,
+   e:"第一顆紅：4/10；不放回，剩 3 紅 9 球，第二顆紅：3/9。\n4/10 × 3/9 = 12/90 = 2/15。\n陷阱：4/25 是「放回」的算法。"}
+ ]},
+ {name:"正式錄用", sub:"混合、相遇與條件推理", qs:[
+  {src:"114-11", q:"咖啡店有 A、B 兩種咖啡豆，A 種每公斤 300 元，B 種每公斤 450 元。若要混合成每公斤 350 元的綜合咖啡豆 60 公斤，請問需要 A 種咖啡豆多少公斤？", o:["20 公斤","30 公斤","40 公斤","50 公斤"], a:2,
+   e:"設 A 為 x 公斤，B 為 60 − x。\n300x + 450(60 − x) = 350 × 60 → 27,000 − 150x = 21,000 → x = 40。\n速解：A 離 350 差 50，B 離 350 差 100，A：B = 100：50 = 2：1，A = 40。"},
+  {src:"114-16", q:"甲、乙兩人同時同地、反方向繞一個周長為 400 公尺的跑道行走。甲每分鐘走 50 公尺，乙每分鐘走 30 公尺。請問兩人出發後，需要多少分鐘才會第 3 次相遇？", o:["10 分鐘","15 分鐘","20 分鐘","25 分鐘"], a:1,
+   e:"反方向時速度相加：每分鐘共走 80 公尺。\n每合走一圈 400 公尺就相遇一次：400 ÷ 80 = 5 分鐘。\n第 3 次相遇 = 3 × 5 = 15 分鐘。"},
+  {src:"115-7", q:"設備編號採「ABCDE-X」格式，X 為校驗碼：X = (A×5 + B×4 + C×3 + D×2 + E×1) 除以 11 的餘數；若餘數為 10，則 X 定義為 0。現有一台設備前五位為「23143」，請問其正確的校驗碼 X 應為何？", o:["3","5","7","9"], a:0,
+   e:"2×5 + 3×4 + 1×3 + 4×2 + 3×1 = 10 + 12 + 3 + 8 + 3 = 36。\n36 ÷ 11 = 3 餘 3，所以 X = 3。"},
+  {src:"115-15", q:"輸送帶規則：「光感應器」偵測到亮光，或「重力感應器」偵測到重量時，輸送帶就會啟動；若「緊急斷電開關」被按下，則無論感應器狀態為何都會停止。現觀測到輸送帶正處於停止狀態，但「緊急斷電開關」並未被按下。請問，下列哪項推論正確？", o:["光感應器偵測到亮光","重力感應器偵測到重量","光感應器與重力感應器均未偵測到訊號","光感應器未偵測到亮光，但重力感應器偵測到重量"], a:2,
+   e:"沒按斷電開關時：只要「亮光 或 重量」任一個成立，輸送帶就會動。\n現在輸送帶停著，代表「亮光 或 重量」不成立，也就是兩個都沒偵測到。\n（「A 或 B」的否定 = 「非 A 且 非 B」。）"},
+  {src:"115-1", q:"週年慶活動規則：1. 必須在星期六舉行；2. 必須在當月 15 日（含）之後；3. 日期數字必須是 3 的倍數。若該年 10 月 1 日是星期四，請問符合所有條件的活動日期是哪一天？", o:["10 月 12 日","10 月 17 日","10 月 24 日","10 月 31 日"], a:2,
+   e:"10/1 星期四 → 第一個星期六是 10/3。\n星期六：3、10、17、24、31 日。\n15 日（含）之後：17、24、31；其中 3 的倍數只有 24。"},
+  {src:"115-17", q:"140 瓶酒精（每瓶 1 公斤）要裝入運送箱：每箱最多容納 15 瓶；每箱（含箱體自重 1 公斤）安全總載重上限為 12 公斤。請問最少需要多少個運送箱？", o:["10 個","12 個","13 個","15 個"], a:2,
+   e:"重量限制：12 − 1（箱子本身）= 最多 11 公斤，即 11 瓶。\n空間能放 15 瓶，但重量只允許 11 瓶，取較小的 11。\n140 ÷ 11 = 12 餘 8，需要 12 + 1 = 13 箱。"},
+  {src:"115-22", q:"機台啟動數量呈等比成長：第 1 週啟動 3 台，此後每週的啟動量均為前一週的 3 倍。單週啟動量不得超過 800 台，否則須強制降載停機。請問該系統最多可正常運行幾週？", o:["4 週","5 週","6 週","7 週"], a:2,
+   e:"每週啟動量：3、9、27、81、243、729、2187…\n第 6 週 729 台 ≤ 800，第 7 週 2,187 台超過。\n所以最多正常運行 6 週。"}
+ ]},
+ {name:"在職 OJT（一）", sub:"盈虧、數列與邏輯推理", qs:[
+  {src:"114-15", q:"某公司舉辦員工旅遊，若每輛遊覽車坐 40 人，則會有 10 人沒位子坐；若每輛遊覽車坐 45 人，則會空出 1 輛遊覽車，且其他車輛都坐滿。請問該公司共有多少員工參加旅遊？", o:["400 人","410 人","450 人","460 人"], a:2,
+   e:"設有 n 輛車：40n + 10 = 45(n − 1)。\n40n + 10 = 45n − 45 → 5n = 55 → n = 11。\n人數 = 40 × 11 + 10 = 450 人。"},
+  {src:"114-19", q:"觀察數字排列的規律：第一列：1；第二列：2 3；第三列：4 5 6；第四列：7 8 9 10 …。依此規則，請問數字 50 會出現在第幾列的第幾個位置？", o:["第 9 列，第 5 個","第 10 列，第 5 個","第 10 列，第 6 個","第 11 列，第 1 個"], a:1,
+   e:"第 n 列的最後一個數 = 1 + 2 + … + n = n(n+1)/2。\n第 9 列結尾是 45，第 10 列是 46～55。\n50 − 45 = 5，所以是第 10 列第 5 個。"},
+  {src:"115-25", q:"一列長 120 公尺的普通車與一列長 80 公尺的快車在平行軌道上同向行駛。普通車每秒 25 公尺，快車每秒 35 公尺。當快車的車頭追上普通車的車尾時開始計時，請問快車「完全超越」普通車（即快車車尾離開普通車車頭）共需多少秒？", o:["12 秒","20 秒","40 秒","80 秒"], a:1,
+   e:"同向追趕看「速度差」：35 − 25 = 每秒 10 公尺。\n完全超越要多走兩車長度和：120 + 80 = 200 公尺。\n200 ÷ 10 = 20 秒。"},
+  {src:"115-9", q:"會議出席規則：1. 若甲出席，則乙與丙均不得出席。2. 若丁出席，則甲與乙至少須有一人出席。3. 目前已知丙確定會出席。請問，下列哪一個人的狀態一定是缺席？", o:["甲","乙","丁","無法判定"], a:0,
+   e:"規則 1 的「逆否命題」：若乙或丙出席 → 甲不出席。\n丙出席，所以甲一定缺席。\n乙、丁則都可能出席或缺席（例如乙出席、丁出席也成立）。"},
+  {src:"115-21", q:"6 位主管圍圓桌而坐，位置 1～6 號按順時針排列：1. 甲坐 1 號；2. 乙坐甲的正對面；3. 丙坐甲的左手邊（順時針相鄰）；4. 丁坐丙的正對面；5. 戊坐乙的右手邊（逆時針相鄰）。請問，己主管坐在幾號位？", o:["2 號位","3 號位","5 號位","6 號位"], a:3,
+   e:"甲 1 號 → 乙在正對面 4 號。\n丙在甲順時針相鄰 → 2 號；丁在丙對面 → 5 號。\n戊在乙逆時針相鄰 → 3 號。\n剩下 6 號給己。"},
+  {src:"114-9", q:"A、B、C、D 四人中只有一人說謊。A 說：「B 說的是實話」。B 說：「D 說謊了」。C 說：「D 說謊了」。D 說：「A 說謊了」。請問是誰說了謊話？", o:["A","B","C","D"], a:3,
+   e:"B 和 C 說的一樣，若其中一人說謊，另一人也說謊，就有兩人說謊，矛盾。所以 B、C 都說真話 →「D 說謊」成立。\n驗算：D 說謊 → A 沒說謊 → A 說「B 說實話」也成立。只有 D 一人說謊 ✔"},
+  {src:"115-8", q:"消防幫浦維護：方案甲大修成本 10,000 元，失效機率從 10% 降為 1%；方案乙無額外成本，維持 10% 失效機率。設備一旦失效，損失 120,000 元。請問相較於方案乙，方案甲的期望成本表現如何？", o:["方案甲較省，預期節省 2,000 元","方案甲較省，預期節省 800 元","方案乙較省，預期節省 1,200 元","方案乙較省，預期節省 500 元"], a:1,
+   e:"期望成本 = 固定成本 + 失效機率 × 損失。\n甲：10,000 + 1% × 120,000 = 11,200 元。\n乙：0 + 10% × 120,000 = 12,000 元。\n甲較省 12,000 − 11,200 = 800 元。"}
+ ]},
+ {name:"在職 OJT（二）", sub:"真假話、餘數與立體計算", qs:[
+  {src:"115-16", q:"甲、乙、丙三人中只有一人持有合法通行證，且只有持證者說真話，其餘人都說假話。甲說：「乙持有合法通行證。」乙說：「我持有合法通行證。」丙說：「甲沒有持有合法通行證。」請問：究竟是誰持有合法的通行證？", o:["甲","乙","丙","無法判斷"], a:2,
+   e:"假設甲持證：甲說真話「乙持證」→ 矛盾。\n假設乙持證：甲的話變成真話，但甲沒持證必須說假話 → 矛盾。\n假設丙持證：甲、乙說的都是假話 ✔，丙說「甲沒持證」是真話 ✔。答案是丙。"},
+  {src:"115-10", q:"一個故障時鐘每經過「實際時間」1 小時，就會多走 4 分鐘。今天上午 8:00 有人將它撥準。到了下午，這個時鐘顯示下午 2:24。請問此時的「實際時間」是下午幾點？", o:["下午 2:00","下午 2:05","下午 2:10","下午 2:15"], a:0,
+   e:"實際過 60 分鐘，時鐘走 64 分鐘。\n時鐘從 8:00 走到 2:24，共走了 6 小時 24 分 = 384 分鐘。\n實際時間 = 384 × 60/64 = 360 分鐘 = 6 小時 → 下午 2:00。"},
+  {src:"115-12", q:"文件編號 N 為正整數，且：N 除以 3 餘 2；N 除以 5 餘 3；N 除以 7 餘 4。請問，符合上述所有條件的最小正整數 N 為何？", o:["38","47","53","68"], a:2,
+   e:"先找「除以 7 餘 4」：4、11、18、25、32、39、46、53…\n其中除以 5 餘 3：18、53…（每 35 一次）\n再檢查除以 3 餘 2：18 ÷ 3 餘 0 ✘，53 ÷ 3 = 17 餘 2 ✔\n最小是 53。考試時也可以把選項直接代入驗算。"},
+  {src:"115-11", q:"四位數密碼 ABCD：A 代表密碼中「0」出現的次數；B 代表「1」出現的次數；C 代表「2」出現的次數；D 代表「3」出現的次數。請問，以下哪個密碼符合這個規則？", o:["1210","2011","2110","2120"], a:0,
+   e:"逐一檢查 1210：\n‧0 出現 1 次（A=1 ✔）\n‧1 出現 2 次（B=2 ✔）\n‧2 出現 1 次（C=1 ✔）\n‧3 出現 0 次（D=0 ✔）\n其他選項例如 2011：0 只出現 1 次，但 A=2，不符。"},
+  {src:"115-3", q:"要調配 10 公升濃度 12% 的鹽水。溶液 A：濃度 5%，每公升 40 元；溶液 B：濃度 10%，每公升 70 元；溶液 C：濃度 20%，每公升 100 元。規定 A 的使用量必須等於 C 的使用量。請問調配這 10 公升溶液的總成本是多少元？", o:["640 元","670 元","700 元","730 元"], a:2,
+   e:"設 A = C = x 公升，B = 10 − 2x。\n鹽量：0.05x + 0.10(10 − 2x) + 0.20x = 1.2\n→ 0.05x + 1 = 1.2 → x = 4。\nA 4 公升、B 2 公升、C 4 公升。\n成本 = 4×40 + 2×70 + 4×100 = 160 + 140 + 400 = 700 元。"},
+  {src:"115-2", q:"需購買 31 件組件，每件原價 100 元。A 代理商：每買滿 10 件贈送 2 件（付 1,000 元得 12 件），不滿 10 件的部分每件 100 元。B 代理商：每滿 800 元現折 150 元，可累計。若可自由決定在兩家各買多少件，請問購足 31 件最少需要支付多少元？", o:["2,600 元","2,650 元","2,700 元","2,750 元"], a:0,
+   e:"A 買一組 10 件得 12 件（每件約 83 元），B 買 800 元折到 650（每件約 81 元），兩者都划算，關鍵是不要有「浪費」的零頭。\n‧全部在 B 買 31 件：3,100 − 3×150 = 2,650\n‧A 買 1 組（12 件，1,000 元）＋ B 買 19 件（1,900 − 2×150 = 1,600）= 2,600 ✔\n‧A 買 2 組（24 件）＋ B 買 7 件（未滿 800）= 2,700\n最少 2,600 元。"},
+  {src:"115-4", q:"一個由 64 個小正方體組成的 4x4x4 大立方體，分別從正前方、正上方、正左方的中心 2x2 區域，各挖通一個 2x2x4 的孔洞。完成三次穿孔後，剩下的小正方體共有多少個？", o:["24 個","32 個","36 個","40 個"], a:1,
+   e:"每個孔洞挖掉 2×2×4 = 16 個，三個孔共 48 個，但中心 2×2×2 = 8 個是三個孔共用的。\n用排容原理：挖掉 = 3×16 − 3×8 + 8 = 32 個。\n（任兩孔重疊都是中心那 8 個。）\n剩下 64 − 32 = 32 個。"}
+ ]}
+];
+
+const LOGO = "data:image/webp;base64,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";
+const ARTIFACT_URL = "";
+const SEC = 40, NOTE_COINS = 10, NOTE_MIN = 30;
+// 關卡金幣：8 關合計 90（前 6 關各 11、最後 2 關各 12），加心得 10 = 100
+LEVELS.forEach((L,i) => { L.max = i < LEVELS.length - 2 ? 11 : 12; });
+const nQ = L => L.pick || L.qs.length;
+const HIRE_LV = LEVELS.findIndex(L => L.name === '正式錄用');  // 過了這關就錄用，之後是在職 OJT
+const TOTAL_Q = LEVELS.reduce((s,l)=>s+nQ(l),0);
+const KEY = (q,i) => q.img ? 'ABCD'[i] : String(i+1);
+const ansText = q => '正確答案：(' + KEY(q,q.a) + ')' + (q.img ? '' : ' ' + q.o[q.a]);
+const srcLabel = q => q.srcText || q.src.replace('-', ' 年第 ') + ' 題';
+const qShort = (q,n) => q.img ? '【空間圖】' + q.srcText : q.q.slice(0,n) + '…';
+function qBody(q, cls){
+  const nodes = [h('div',{class:'qtext' + (cls ? ' ' + cls : ''), text:q.q})];
+  if (q.img){
+    const img = h('img',{class:'qimg', src:q.img, alt:'空間圖題目（選項 A 到 D 都在圖中）', loading:'eager'});
+    const fig = h('div',{class:'qfig', title:'點圖可放大'}, img);
+    fig.addEventListener('click', () => fig.classList.toggle('zoom'));
+    nodes.push(fig);
+  }
+  return nodes;
+}
+function optKids(q,i,t){ return q.img ? [h('span',{class:'k', text:KEY(q,i)})] : [h('span',{class:'k', text:KEY(q,i)}), h('span',{text:t})]; }
+// 舊版 6 關進度 → 新版（第 2、4 關插入空間挑戰；已越過的空間關視為通過）
+function migrate(st){
+  if (!st || !Array.isArray(st.fc) || st.fc.length !== 6) return st;
+  const MAP = [0,2,4,5,6,7], SP = [1,3], N = LEVELS.length;
+  const mv = a => { const o = LEVELS.map(()=>0); (a||[]).forEach((v,i) => { o[MAP[i]] = v; }); return o; };
+  const fc = mv(st.fc), rc = mv(st.rc);
+  const lv = st.lv === 0 ? 0 : MAP[st.lv - 1] + 1;
+  SP.forEach(i => { if (i < lv) fc[i] = nQ(LEVELS[i]); });
+  st.fc = fc; st.rc = rc; st.wrongIn = LEVELS.map(()=>[]); st.lv = Math.min(lv, N);
+  st.pending = (st.pending||[]).map(p => ({li: MAP[p.li], qi: p.qi}));
+  return st;
+}
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const app = $('#app');
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const k in (attrs||{})){
+    const v = attrs[k];
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'text') el.textContent = v;
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const coinIcon = () => h('span',{class:'coin'});
+const lsGet = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+const safeId = s => String(s).trim().replace(/[^A-Za-z0-9_-]/g, c => 'x'+c.charCodeAt(0).toString(16)).slice(0,60) || 'anon';
+
+/* ---------- storage: Google Apps Script → Claude artifact db → this device ---------- */
+function sheetApi(){
+  const q = new URLSearchParams(location.search).get('api');
+  if (q && /^https:\/\/script\.google\.com\//.test(q)){ lsSet('mrtq_api', q); return q; }
+  if (window.MRTQ_API && /^https:\/\//.test(window.MRTQ_API)) return window.MRTQ_API;
+  const saved = lsGet('mrtq_api'); return saved && /^https:\/\/script\.google\.com\//.test(saved) ? saved : '';
+}
+const Store = {
+  mode: 'local', db: null, appUrl: '', api: '', subs: [],
+  isGas(){ return !!(window.google && google.script && google.script.run); },
+  async init(){
+    if (this.isGas()){
+      this.mode = 'gas';
+      this.appUrl = await new Promise(r => google.script.run.withSuccessHandler(r).withFailureHandler(()=>r('')).getAppUrl());
+      this.api = this.appUrl;
+      return;
+    }
+    this.api = sheetApi();
+    if (this.api){ this.mode = 'api'; return; }
+    if (window.claude && typeof window.claude.use === 'function'){
+      try { const db = await window.claude.use('db'); if (db){ this.db = db; this.mode = 'db'; } } catch(e){}
+    }
+  },
+  async save(rec){
+    const all = lsGet('mrtq_board') || {}; all[rec.id] = rec; lsSet('mrtq_board', all);
+    if (this.mode === 'gas'){
+      return new Promise(r => google.script.run.withSuccessHandler(()=>r(true)).withFailureHandler(()=>r(false)).saveProgress(rec));
+    }
+    if (this.mode === 'api') return Outbox.send({action:'save', rec});
+    if (this.mode === 'db'){
+      try { await this.db.doc('players/' + rec.id).set(rec); return true; }
+      catch(e){ if (e && e.code === 'unavailable'){ await new Promise(r=>setTimeout(r, 800+Math.random()*800)); try { await this.db.doc('players/'+rec.id).set(rec); return true; } catch(e2){} } this.mode = 'local'; const n = document.querySelector('.store-note'); if (n) n.textContent = '你的帳號無法寫入共享排行榜，成績先存在這支手機。'; return false; }
+    }
+    return true;
+  },
+  watch(cb){
+    if (this.mode === 'db'){
+      let timer = setTimeout(()=>cb(null,'slow'), 10000);
+      return this.db.collection('players').onSnapshot(snap => { clearTimeout(timer); cb(snap.docs.map(d=>d.data()).filter(Boolean)); }, err => { clearTimeout(timer); cb(null, err && err.code); });
+    }
+    const pull = () => {
+      if (this.mode === 'api') fetch(this.api + (this.api.includes('?') ? '&' : '?') + 'action=board&t=' + Date.now()).then(r=>r.json()).then(rows=>cb(Array.isArray(rows)?rows:[])).catch(()=>cb(null,'unavailable'));
+      else if (this.mode === 'gas') google.script.run.withSuccessHandler(rows=>cb(rows||[])).withFailureHandler(()=>cb(null,'unavailable')).getBoard();
+      else cb(Object.values(lsGet('mrtq_board') || {}));
+    };
+    pull(); const t = setInterval(pull, (this.mode === 'gas' || this.mode === 'api') ? 5000 : 2000);
+    return () => clearInterval(t);
+  }
+};
+
+function apiGet(params){
+  if (!Store.api) return Promise.reject(new Error('noapi'));
+  const qs = Object.entries(params).map(([k,v]) => k + '=' + encodeURIComponent(v)).join('&');
+  return fetch(Store.api + (Store.api.includes('?') ? '&' : '?') + qs + '&t=' + Date.now()).then(r => r.json());
+}
+function apiPost(obj){
+  if (!Store.api) return Promise.reject(new Error('noapi'));
+  return fetch(Store.api, {method:'POST', body: JSON.stringify(obj)}).then(r => r.json());
+}
+/* 上傳失敗（網路不穩）就先存在手機，之後自動補傳，紀錄不會遺失 */
+const Outbox = {
+  key: 'mrtq_outbox', busy: false,
+  list(){ return lsGet(this.key) || []; },
+  async post(o){ const r = await fetch(Store.api, {method:'POST', body: JSON.stringify(o)}); const j = await r.json(); if (!j || !j.ok) throw new Error('fail'); return true; },
+  async send(o){
+    if (!Store.api) return false;
+    try { await this.post(o); this.flush(); return true; }
+    catch(e){
+      let q = this.list();
+      if (o.action === 'save') q = q.filter(x => !(x.action === 'save' && x.rec.id === o.rec.id));
+      q.push(o); lsSet(this.key, q.slice(-800)); return false;
+    }
+  },
+  async flush(){
+    if (this.busy || !Store.api) return; let q = this.list(); if (!q.length) return;
+    this.busy = true;
+    try { while (q.length){ await this.post(q[0]); q.shift(); lsSet(this.key, q); } } catch(e){}
+    this.busy = false;
+  }
+};
+setInterval(() => Outbox.flush(), 15000);
+window.addEventListener('online', () => Outbox.flush());
+function logAnswer(rec){
+  const all = lsGet('mrtq_log') || []; all.push(Object.assign({t: Date.now()}, rec)); lsSet('mrtq_log', all.slice(-500));
+  Outbox.send({action:'log', rec});
+}
+const speedPoints = (ok, secs) => ok ? 500 + Math.round(500 * Math.max(0, 1 - secs / SEC)) : 0;
+
+/* ---------- audio: generated tension loop + sound effects ---------- */
+const Audio = {
+  ctx: null, master: null, muted: lsGet('mrtq_muted') === true, playing: false, tense: false, step: 0, next: 0, timer: null,
+  ensure(){
+    if (!this.ctx){ const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+      this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.5; this.master.connect(this.ctx.destination); }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  },
+  setMuted(m){ this.muted = m; lsSet('mrtq_muted', m); if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, .05); drawMute(); },
+  tone(freq, t, dur, type, vol, slideTo){
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.01); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+0.02);
+  },
+  noise(t, dur, vol){
+    const c = this.ctx, b = c.createBuffer(1, Math.floor(c.sampleRate*dur), c.sampleRate), d = b.getChannelData(0);
+    for (let i=0;i<d.length;i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = 'highpass'; f.frequency.value = 6000; g.gain.value = vol; s.buffer = b; s.connect(f); f.connect(g); g.connect(this.master); s.start(t);
+  },
+  // A-minor ostinato in sixteenths; switches to a faster, higher pattern in the last 10 seconds
+  BASS: [55,0,55,0,65.4,0,55,0,55,0,82.4,0,73.4,0,65.4,0],
+  LEAD: [0,0,0,0,440,0,0,0,0,0,0,0,415.3,0,0,0],
+  tick(){
+    const c = this.ctx; if (!c) return;
+    while (this.next < c.currentTime + 0.12){
+      const bpm = this.tense ? 168 : 116, sixteenth = 60 / bpm / 4, i = this.step % 16, t = this.next;
+      const b = this.BASS[i]; if (b) this.tone(this.tense ? b*2 : b, t, sixteenth*1.6, 'sawtooth', 0.16);
+      if (i % 4 === 0) this.tone(150, t, 0.12, 'sine', 0.5, 45);                // kick
+      if (i % 2 === 1) this.noise(t, 0.04, this.tense ? 0.22 : 0.12);           // hat
+      const l = this.LEAD[i]; if (l) this.tone(this.tense ? l*2 : l, t, sixteenth*3, 'square', 0.05);
+      if (this.tense && i % 8 === 4) this.tone(880, t, 0.08, 'square', 0.06);   // alarm blip
+      this.next += sixteenth; this.step++;
+    }
+  },
+  startLoop(){ if (!this.ensure()) return; if (this.playing) return; this.playing = true; this.tense = false; this.step = 0; this.next = this.ctx.currentTime + 0.05; this.timer = setInterval(()=>this.tick(), 25); },
+  stopLoop(){ this.playing = false; clearInterval(this.timer); this.timer = null; },
+  sfx(kind){
+    if (!this.ensure()) return; const t = this.ctx.currentTime + 0.01;
+    if (kind === 'ok'){ this.tone(784, t, .12, 'triangle', .35); this.tone(1175, t+.1, .25, 'triangle', .35); }
+    if (kind === 'bad'){ this.tone(196, t, .35, 'sawtooth', .25, 110); }
+    if (kind === 'coin'){ [988,1319].forEach((f,i)=>this.tone(f, t+i*.08, .2, 'square', .12)); }
+    if (kind === 'clear'){ [523,659,784,1047].forEach((f,i)=>this.tone(f, t+i*.12, .3, 'triangle', .3)); }
+  }
+};
+function drawMute(){
+  const b = $('#muteBtn'), m = Audio.muted;
+  b.innerHTML = m
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+  b.setAttribute('aria-pressed', m ? 'true' : 'false');
+  b.title = m ? '開啟音樂' : '關閉音樂';
+}
+$('#muteBtn').addEventListener('click', () => { Audio.ensure(); Audio.setMuted(!Audio.muted); });
+
+/* ---------- player state ---------- */
+let S = null;  // {sid,name,id,lv,fc[],rc[],tries[],pending[], noteDone,note, finished, started}
+function newState(sid, name){
+  return { sid, name, id: safeId(sid), lv: 0, phase: 'map', fc: LEVELS.map(()=>0), rc: LEVELS.map(()=>0), wrongIn: LEVELS.map(()=>[]), pending: [], note: '', noteDone: false, started: Date.now() };
+}
+const levelCoins = i => Math.min(LEVELS[i].max, Math.round(LEVELS[i].max * (S.fc[i] + 0.5 * S.rc[i]) / nQ(LEVELS[i])));
+const totalCoins = () => LEVELS.reduce((s,_,i)=> s + (i < S.lv ? levelCoins(i) : 0), 0) + (S.noteDone ? NOTE_COINS : 0);
+const totalCorrect = () => S.fc.reduce((a,b)=>a+b,0);
+function persist(){
+  S.ts = Date.now();
+  lsSet('mrtq_p_' + S.id, S); lsSet('mrtq_last', S.sid);
+  $('#coinNum').textContent = totalCoins();
+  const rec = { id: S.id, sid: S.sid, name: S.name, level: S.lv, coins: totalCoins(), correct: totalCorrect(), answered: LEVELS.reduce((s,l,i)=>s+(i<S.lv?nQ(l):0),0), hired: S.lv > HIRE_LV, noteDone: S.noteDone, note: S.note.slice(0,600), updatedAt: S.ts, state: JSON.stringify(S) };
+  return Store.save(rec);
+}
+
+/* ---------- screens ---------- */
+let onMap = false, OPEN = 0;  // OPEN：老師開放到第幾關，0 = 全部開放
+function show(...nodes){ onMap = false; app.replaceChildren(h('section',{class:'screen'}, ...nodes)); window.scrollTo(0,0); }
+
+function homeScreen(){
+  $('#coinPill').hidden = true; $('#barTitle').textContent = '數理邏輯闖關';
+  const last = lsGet('mrtq_last');
+  const sidIn = h('input',{id:'sid', inputmode:'text', autocomplete:'off', maxlength:'20', placeholder:'例如 11012345'});
+  const nameIn = h('input',{id:'sname', autocomplete:'off', maxlength:'20', placeholder:'請輸入姓名'});
+  if (last){ sidIn.value = last; const p = lsGet('mrtq_p_' + safeId(last)); if (p) nameIn.value = p.name; }
+  const err = h('p',{class:'err', hidden:true});
+  const go = async () => {
+    const sid = sidIn.value.trim(), name = nameIn.value.trim();
+    if (!sid || !name){ err.textContent = '請填寫學號和姓名才能報名。'; err.hidden = false; return; }
+    if (!Store.api){ err.textContent = '還沒連上老師的成績試算表，請通知老師。'; err.hidden = false; return; }
+    Audio.ensure();
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = '讀取進度中…';
+    const local = lsGet('mrtq_p_' + safeId(sid));
+    const remote = await apiGet({action:'load', id:safeId(sid)}).then(r => { try { return r && r.state ? JSON.parse(r.state) : null; } catch(e){ return null; } }).catch(() => null);
+    const ok = x => x && x.sid === sid && Array.isArray(x.fc);
+    const score = x => ok(x) ? (x.lv * 1e13 + (x.noteDone ? 5e12 : 0) + (x.ts || x.started || 0)) : -1;
+    const best = score(remote) > score(local) ? remote : local;
+    S = ok(best) ? Object.assign(migrate(best), {name}) : newState(sid, name);
+    persist(); route(); Live.start();
+  };
+  const form = h('form',{class:'form card', onsubmit: e => { e.preventDefault(); go(); }},
+    h('div',{class:'field'}, h('label',{for:'sid', text:'學號'}), sidIn),
+    h('div',{class:'field'}, h('label',{for:'sname', text:'姓名'}), nameIn),
+    err,
+    h('button',{class:'btn', type:'submit', text:'報名應試'}));
+  show(
+    h('div',{class:'hero'},
+      h('div',{class:'logo-wrap'}, h('img',{class:'logo', src:LOGO, alt:'遊戲標誌'}), h('span',{class:'ep', text:'EP3'})),
+      h('span',{class:'eyebrow', text:'新進人員甄試'}),
+      h('h1',{text:'數理邏輯闖關'}),
+      h('p',{class:'lead', text:'從報名審查一路考到正式錄用，再完成在職 OJT，共 ' + LEVELS.length + ' 關 ' + TOTAL_Q + ' 題。'})),
+    h('div',{class:'rules'},
+      h('div',{class:'rule'}, h('b',{text:String(LEVELS.length)}), h('span',{text:'關 由易到難'})),
+      h('div',{class:'rule'}, h('b',{text:SEC + '″'}), h('span',{text:'每題作答時間'})),
+      h('div',{class:'rule'}, h('b',{text:'100'}), h('span',{text:'金幣滿分'}))),
+    form,
+    h('div',{class:'credits'}, h('div',{}, '手機遊戲設計者：', h('b',{text:'陳瑞峰'})), h('div',{}, '題庫來源：', h('b',{text:'台北捷運公司考古題'}), '（114、115 年數理邏輯；智力測驗參考題本空間關係）')));
+  if (!sidIn.value) sidIn.focus();
+}
+
+function mapScreen(){
+  $('#coinPill').hidden = false; $('#coinNum').textContent = totalCoins(); $('#barTitle').textContent = S.name + ' 的應試進度';
+  const stops = LEVELS.map((L,i) => {
+    const cls = 'stop' + (i < S.lv ? ' done' : '') + (i === S.lv ? ' now' : '');
+    return h('div',{class:cls},
+      h('div',{class:'dot', text: i < S.lv ? '✓' : String(i+1)}),
+      h('div',{}, h('div',{class:'nm', text:'第 ' + (i+1) + ' 關．' + L.name}), h('div',{class:'sb', text: (OPEN > 0 && i >= OPEN ? '🔒 尚未開放｜' : '') + L.sub + '｜' + (L.pick ? '每次隨機 ' + L.pick + ' 題（題庫 ' + L.qs.length + ' 題）' : L.qs.length + ' 題')})),
+      h('div',{class:'cn'}, coinIcon(), h('span',{class:'num', text: i < S.lv ? levelCoins(i) + '/' + L.max : '–/' + L.max})));
+  });
+  const finalRetake = S.lv >= LEVELS.length && S.pending.length > 0;
+  let action;
+  const locked = OPEN > 0 && S.lv >= OPEN && S.lv < LEVELS.length;
+  if (locked){
+    action = h('div',{class:'card center'}, h('h3',{style:'margin:0', text:'本週進度完成！'}), h('p',{class:'muted', style:'margin:6px 0 0', text:'第 ' + (S.lv+1) + ' 關「' + LEVELS[S.lv].name + '」還沒開放，等老師下週開放後再繼續。'}));
+  } else if (S.lv < LEVELS.length){
+    const lab = S.pending.length ? '補考 ' + S.pending.length + ' 題，再進入「' + LEVELS[S.lv].name + '」' : '開始第 ' + (S.lv+1) + ' 關：' + LEVELS[S.lv].name;
+    action = h('button',{class:'btn', onclick: () => startLevel(), text: lab});
+  } else if (finalRetake){
+    action = h('button',{class:'btn', onclick: () => startLevel(), text:'最後補考 ' + S.pending.length + ' 題'});
+  } else if (!S.noteDone){
+    action = h('button',{class:'btn', onclick: noteScreen, text:'填寫應試心得（+' + NOTE_COINS + ' 金幣）'});
+  } else action = h('button',{class:'btn', onclick: hiredScreen, text:'查看 OJT 結訓證書'});
+  show(
+    h('div',{class:'ticket'},
+      h('div',{}, h('small',{text:'應試者'}), h('div',{class:'who', text:S.name}), h('small',{text:'學號 ' + S.sid})),
+      h('div',{}, h('small',{text:'累積金幣'}), h('div',{class:'big num', text: totalCoins()}))),
+    h('div',{class:'line'}, stops),
+    action,
+    h('button',{class:'btn ghost', onclick: () => { S = null; homeScreen(); }, text:'換人登入'}));
+  onMap = true;
+}
+
+/* ---------- quiz ---------- */
+let Q = null; // {items:[{li,qi,retake}], idx, resultsThisRun}
+function startLevel(){
+  const items = S.pending.map(p => ({li:p.li, qi:p.qi, retake:true}));
+  if (S.lv < LEVELS.length){
+    const L = LEVELS[S.lv]; let idx = L.qs.map((_,qi) => qi);
+    if (L.pick){ for (let k = idx.length - 1; k > 0; k--){ const j = Math.floor(Math.random() * (k + 1)); [idx[k], idx[j]] = [idx[j], idx[k]]; } idx = idx.slice(0, L.pick); }
+    idx.forEach(qi => items.push({li:S.lv, qi, retake:false}));
+  }
+  Q = { items, idx:0, retakeTotal: S.pending.length, retakeOk:0, newOk:0, newWrong:[] };
+  if (Q.retakeTotal){
+    show(h('div',{class:'card center'},
+      h('span',{class:'tag retake', text:'補考時間'}),
+      h('h2',{text:'先把上一關答錯的 ' + Q.retakeTotal + ' 題補考完'}),
+      h('p',{class:'muted', text:'補考答對可拿回一半的金幣。看過解說了，這次一定可以！'})),
+      h('button',{class:'btn', onclick: askQuestion, text:'開始補考'}));
+  } else askQuestion();
+}
+let tLeft = SEC, tEnd = 0, tRaf = 0, answered = false, inPractice = false;
+function askQuestion(){
+  if (Q.idx >= Q.items.length) return finishLevel();
+  const it = Q.items[Q.idx], L = LEVELS[it.li], q = L.qs[it.qi];
+  if (Live.pendingJoin()) return;
+  answered = false; inPractice = true;
+  const nRetake = Q.retakeTotal, pos = it.retake ? (Q.idx+1) + ' / ' + nRetake : (Q.idx - nRetake + 1) + ' / ' + (Q.items.length - nRetake);
+  $('#barTitle').textContent = it.retake ? '補考：' + L.name : '第 ' + (it.li+1) + ' 關．' + L.name;
+  const secs = h('span',{class:'secs', text:SEC}), fill = h('div',{class:'fill'}), timer = h('div',{class:'timer'}, h('div',{class:'track'}, fill), secs);
+  const opts = q.o.map((t,i) => h('button',{class:'opt', type:'button', onclick: () => answer(i), 'aria-label':'選項 ' + KEY(q,i)}, ...optKids(q,i,t)));
+  const box = h('div',{id:'after'});
+  show(
+    h('div',{class:'qhead'}, h('span',{class: 'tag' + (it.retake ? ' retake' : ''), text: it.retake ? '補考' : L.name}), h('span',{class:'prog num', text: pos})),
+    timer,
+    ...qBody(q),
+    h('div',{class:'src', text:'出處：' + srcLabel(q)}),
+    h('div',{class:'opts' + (q.img ? ' abcd' : '')}, opts),
+    box);
+  Audio.startLoop();
+  tEnd = performance.now() + SEC*1000;
+  const loop = () => {
+    if (answered) return;
+    const left = Math.max(0, (tEnd - performance.now())/1000);
+    fill.style.transform = 'scaleX(' + (left/SEC) + ')';
+    const s = Math.ceil(left); if (secs.textContent != s) secs.textContent = s;
+    const hurry = left <= 10; timer.classList.toggle('hurry', hurry); Audio.tense = hurry;
+    if (left <= 0) return answer(-1);
+    tRaf = requestAnimationFrame(loop);
+  };
+  tRaf = requestAnimationFrame(loop);
+
+  function answer(i){
+    if (answered) return; answered = true; cancelAnimationFrame(tRaf); Audio.stopLoop();
+    opts.forEach(b => b.disabled = true);
+    const ok = i === q.a;
+    opts[q.a].classList.add('right');
+    if (i >= 0 && !ok) opts[i].classList.add('wrong');
+    if (it.retake){
+      S.pending = S.pending.filter(p => !(p.li === it.li && p.qi === it.qi));
+      if (ok){ S.rc[it.li]++; Q.retakeOk++; }
+    } else {
+      if (ok){ S.fc[it.li]++; Q.newOk++; } else Q.newWrong.push({li:it.li, qi:it.qi});
+    }
+    lsSet('mrtq_p_' + S.id, S);
+    const secsUsed = Math.round(SEC - Math.max(0,(tEnd - performance.now())/1000)), pts = speedPoints(ok, secsUsed);
+    logAnswer({sid:S.sid, name:S.name, mode:'practice', level:it.li+1, src:q.src, chosen:i+1, answer:q.a+1, correct:ok, secs:secsUsed, retake:it.retake, points:pts, coins:totalCoins()});
+    if (ok){
+      Audio.sfx('ok'); const t = $('#toast'); t.textContent = (it.retake ? '補考過關！' : '答對了！') + ' +' + pts + ' 分'; t.classList.add('show');
+      setTimeout(() => { t.classList.remove('show'); Q.idx++; askQuestion(); }, 900);
+    } else {
+      Audio.sfx('bad');
+      box.replaceWith(h('div',{class:'explain'},
+        h('h3',{text: i < 0 ? '時間到！' : '答錯了，看一下解說'}),
+        h('p',{class:'ans', text:ansText(q)}),
+        h('p',{text:q.e}),
+        h('p',{class:'muted', text: it.retake ? '補考仍答錯，這題不再補考，記得考前再複習。' : '這題會在下一關開始時補考。'})),
+        h('button',{class:'btn', onclick: () => { Q.idx++; askQuestion(); }, text:'下一題'}));
+      const ex = document.querySelector('.explain'); if (ex) ex.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+  }
+}
+function finishLevel(){
+  Audio.stopLoop(); inPractice = false;
+  const wasFinalRetake = S.lv >= LEVELS.length;
+  const li = S.lv, before = totalCoins();
+  if (!wasFinalRetake){ S.pending = Q.newWrong.slice(); S.lv++; }
+  persist();
+  const gained = totalCoins() - before;
+  Audio.sfx('clear'); setTimeout(()=>Audio.sfx('coin'), 500);
+  const L = LEVELS[Math.min(li, LEVELS.length-1)];
+  const last = S.lv >= LEVELS.length;
+  const title = wasFinalRetake ? '補考完成' : (li === HIRE_LV ? '恭喜正式錄用！接下來是在職 OJT' : last ? '在職 OJT 結訓，全部 ' + LEVELS.length + ' 關通過' : '第 ' + (li+1) + ' 關．' + L.name + ' 通過');
+  const kids = [
+    h('div',{class:'stamp', text: wasFinalRetake ? '補考完成' : (li === HIRE_LV ? '錄用' : '通過')}),
+    h('h2',{class:'center', style:'margin:0', text:title}),
+    h('div',{class:'stats'},
+      h('div',{class:'stat'}, h('b',{class:'num', text: wasFinalRetake ? Q.retakeOk + '/' + Q.retakeTotal : Q.newOk + '/' + (Q.items.length - Q.retakeTotal)}), h('span',{text: wasFinalRetake ? '補考答對' : '本關答對'})),
+      h('div',{class:'stat'}, h('b',{class:'num', text: Q.retakeTotal && !wasFinalRetake ? Q.retakeOk + '/' + Q.retakeTotal : '—'}), h('span',{text:'補考答對'})),
+      h('div',{class:'stat'}, h('b',{class:'num', text:'+' + gained}), h('span',{text:'獲得金幣'})))
+  ];
+  if (!wasFinalRetake && S.pending.length){
+    kids.push(h('div',{class:'card'}, h('p',{class:'muted', text: last ? '以下題目會在填寫心得前補考：' : '以下題目會在下一關開始時補考：'}),
+      h('ol',{class:'wrong-list'}, S.pending.map(p => h('li',{text: qShort(LEVELS[p.li].qs[p.qi],34)})))));
+  }
+  kids.push(h('button',{class:'btn', onclick: mapScreen, text:'回到應試進度'}));
+  show(...kids);
+}
+
+function noteScreen(){
+  $('#barTitle').textContent = '應試心得';
+  const ta = h('textarea',{id:'note', maxlength:'600', placeholder:'哪一關最難？哪個解題技巧最有收穫？下次考試想注意什麼？'});
+  ta.value = S.note || '';
+  const cnt = h('div',{class:'count'});
+  const btn = h('button',{class:'btn', type:'button', text:'送出心得，領取 ' + NOTE_COINS + ' 金幣'});
+  const upd = () => { const n = ta.value.trim().length; cnt.textContent = n + ' 字（至少 ' + NOTE_MIN + ' 字）'; btn.disabled = n < NOTE_MIN; };
+  ta.addEventListener('input', upd); upd();
+  btn.addEventListener('click', () => { S.note = ta.value.trim(); S.noteDone = true; persist(); Audio.sfx('coin'); hiredScreen(); });
+  show(h('div',{class:'card form'}, h('h2',{style:'margin:0', text:'寫下你的應試心得'}), h('p',{class:'muted', text:'完成全部關卡並留下心得，就能拿到最後的 ' + NOTE_COINS + ' 枚金幣。'}), ta, cnt), btn);
+}
+
+function hiredScreen(){
+  $('#barTitle').textContent = 'OJT 結訓證書'; $('#coinNum').textContent = totalCoins(); Audio.sfx('clear');
+  show(
+    h('div',{class:'offer'},
+      h('img',{class:'logo', src:LOGO, alt:'', style:'align-self:center'}),
+      h('h2',{text:'OJT 結訓'}),
+      h('p',{style:'margin:0', text: S.name + '（' + S.sid + '）已正式錄用，並完成全部 ' + LEVELS.length + ' 關的在職 OJT。'}),
+      h('div',{class:'total num', text: totalCoins()}),
+      h('p',{style:'margin:0;opacity:.8', text:'金幣（滿分 100）｜答對 ' + totalCorrect() + ' / ' + TOTAL_Q + ' 題（首次作答）'})),
+    h('button',{class:'btn ghost', onclick: mapScreen, text:'回到應試進度'}),
+    h('div',{class:'credits'}, h('div',{}, '手機遊戲設計者：', h('b',{text:'陳瑞峰'})), h('div',{}, '題庫來源：', h('b',{text:'台北捷運公司考古題'}))));
+}
+
+function route(){ if (!S) return homeScreen(); mapScreen(); }
+
+/* ---------- class sync: phone side ---------- */
+const Live = {
+  timer: null, last: null, offset: 0, inClass: false, key: '', sent: {}, raf: 0,
+  ended: lsGet('mrtq_ended') || '',
+  start(){ if (this.timer || !Store.api) return; this.poll(); this.timer = setInterval(() => this.poll(), 2000); },
+  active(d){ return !!(d && d.live && d.live.sess && d.live.status !== 'idle' && d.live.sess !== this.ended); },
+  now(){ return Date.now() + this.offset; },
+  async poll(){
+    if (!S) return;
+    try {
+      const d = await apiGet({action:'live', sid:S.sid});
+      if (!d || !d.live) return;
+      this.offset = d.now - Date.now(); this.last = d;
+      const op = Number(d.open) || 0; if (op !== OPEN){ OPEN = op; if (onMap) mapScreen(); }
+      if (this.active(d)){
+        if (!this.inClass && !inPractice) this.enter();
+        if (this.inClass) this.render(d);
+      } else if (this.inClass && d.live.status === 'idle') this.leave();
+    } catch(e){}
+  },
+  pendingJoin(){ if (S && this.active(this.last) && !this.inClass){ inPractice = false; this.enter(); this.render(this.last); return true; } return false; },
+  enter(){ this.inClass = true; this.key = ''; Audio.stopLoop(); $('#coinPill').hidden = true; },
+  leave(){
+    this.inClass = false; this.key = ''; cancelAnimationFrame(this.raf); Audio.stopLoop();
+    if (this.last && this.last.live && this.last.live.sess){ this.ended = this.last.live.sess; lsSet('mrtq_ended', this.ended); }
+    if (Q && Q.idx < Q.items.length) askQuestion(); else mapScreen();
+  },
+  render(d){
+    const L = d.live, mine = d.mine, sentC = this.sent[L.sess + '_' + L.n];
+    const key = [L.sess, L.status, L.n, (mine || sentC) ? 'a' : '', d.me ? d.me.pts : ''].join('|');
+    if (key === this.key) return; this.key = key;
+    cancelAnimationFrame(this.raf);
+    $('#barTitle').textContent = '課堂同步作答';
+    const head = h('div',{class:'qhead'}, h('span',{class:'live-tag', text:'LIVE'}), h('span',{class:'prog', text: S.name + '．' + S.sid}));
+    if (L.status === 'lobby'){
+      Audio.stopLoop();
+      return show(head, h('div',{class:'card wait'}, h('img',{class:'logo', src:LOGO, alt:''}), h('h2',{style:'margin:0', text:'已進入課堂'}), h('p',{class:'muted', text:'請看投影幕，老師出題後這裡會自動出現選項。'}), h('div',{class:'spinner'})));
+    }
+    const q = LEVELS[L.li] && LEVELS[L.li].qs[L.qi]; if (!q) return;
+    const tag = h('span',{class:'tag', text:'第 ' + L.n + ' 題．' + LEVELS[L.li].name});
+    if (L.status === 'question'){
+      if (mine || sentC){
+        Audio.stopLoop();
+        const c = (mine && mine.c) || (sentC > 0 ? sentC : 0);
+        return show(head, tag, h('div',{class:'card wait'}, h('div',{class:'big', text: c ? '(' + KEY(q,c-1) + ')' : '—'}), h('h2',{style:'margin:0', text: c ? '答案已送出' : '時間到'}), h('p',{class:'muted', text:'等老師公布答案。'}), h('div',{class:'spinner'})));
+      }
+      const secs = h('span',{class:'secs', text:SEC}), fill = h('div',{class:'fill'}), timer = h('div',{class:'timer'}, h('div',{class:'track'}, fill), secs);
+      let done = false;
+      const pick = c => {
+        if (done) return; done = true; cancelAnimationFrame(this.raf); Audio.stopLoop();
+        this.sent[L.sess + '_' + L.n] = c || -1;
+        if (c){ opts.forEach((b,i) => { b.disabled = true; if (i === c-1) b.classList.add('picked'); }); Audio.sfx('coin');
+          apiPost({action:'answer', sess:L.sess, n:L.n, sid:S.sid, name:S.name, c}).catch(()=>{}); }
+        this.key = ''; setTimeout(() => this.render(this.last), 500);
+      };
+      const opts = q.o.map((t,i) => h('button',{class:'opt big', type:'button', onclick: () => pick(i+1), 'aria-label':'選項 ' + KEY(q,i)}, ...optKids(q,i,t)));
+      show(head, tag, timer, ...qBody(q,'small'), h('div',{class:'opts' + (q.img ? ' abcd' : '')}, opts));
+      Audio.startLoop();
+      const loop = () => {
+        const left = Math.max(0, (L.endsAt - this.now())/1000), pre = L.startedAt - this.now();
+        fill.style.transform = 'scaleX(' + Math.min(1, left/SEC) + ')';
+        secs.textContent = pre > 0 ? '準備' : Math.ceil(left);
+        const hurry = left <= 10; timer.classList.toggle('hurry', hurry); Audio.tense = hurry;
+        if (left <= 0) return pick(0);
+        this.raf = requestAnimationFrame(loop);
+      };
+      this.raf = requestAnimationFrame(loop);
+      return;
+    }
+    // reveal / end
+    Audio.stopLoop();
+    const ok = mine && mine.ok, me = d.me;
+    if (L.status === 'reveal'){
+      Audio.sfx(ok ? 'ok' : 'bad');
+      return show(head, tag,
+        h('div',{class:'card center', style:'display:flex;flex-direction:column;gap:6px;align-items:center'},
+          h('h2',{style:'margin:0;color:' + (ok ? 'var(--ok)' : 'var(--bad)'), text: ok ? '答對了！' : (mine ? '答錯了' : '沒有作答')}),
+          h('div',{class:'gain num', text:'+' + ((mine && mine.gain) || 0)}),
+          h('p',{class:'muted', text: me ? '目前總分 ' + me.pts + '．第 ' + me.rank + ' 名（共 ' + d.players + ' 人）' : '這題沒有得分'})),
+        h('div',{class:'explain', style:'border-color:var(--ok)'}, h('p',{class:'ans', text:ansText(q)}), h('p',{text:q.e})),
+        h('p',{class:'muted center', text:'等老師出下一題…'}));
+    }
+    Audio.sfx('clear');
+    show(head, h('div',{class:'offer'}, h('h2',{style:'letter-spacing:.1em', text:'課堂作答結束'}), h('div',{class:'total num', text: me ? me.pts : 0}),
+      h('p',{style:'margin:0;opacity:.85', text: me ? '答對 ' + me.ok + ' 題．全班第 ' + me.rank + ' 名（共 ' + d.players + ' 人）' : '這次沒有作答紀錄'})),
+      h('button',{class:'btn', onclick: () => this.leave(), text:'回到自主練習'}));
+  }
+};
+
+/* ---------- class sync + practice records: teacher side ---------- */
+const TC = {
+  pin: lsGet('mrtq_pin') || '', li: +(lsGet('mrtq_tli') || 0), qi: +(lsGet('mrtq_tqi') || 0), d: null, offset: 0, key: '', raf: 0, revealing: false,
+  async cmd(cmd, extra){
+    const r = await apiPost(Object.assign({action:'control', cmd, pin:this.pin}, extra || {}));
+    if (r && r.live){ this.d = Object.assign({}, this.d || {}, {live: r.live, now: r.now}); this.offset = r.now - Date.now(); }
+    return r;
+  },
+  async poll(){ try { const d = await apiGet({action:'live', teacher:'1'}); if (d && d.live){ this.d = d; this.offset = d.now - Date.now(); } } catch(e){} },
+  setPtr(li, qi){ this.li = li; this.qi = qi; lsSet('mrtq_tli', li); lsSet('mrtq_tqi', qi); },
+  advance(){ let li = this.li, qi = this.qi + 1; if (qi >= LEVELS[li].qs.length){ li = (li + 1) % LEVELS.length; qi = 0; } this.setPtr(li, qi); }
+};
+function classPanel(panel){
+  if (!Store.api) return panel.replaceChildren(h('div',{class:'board'}, h('div',{class:'empty', text:'課堂同步需要先連接 Google 試算表：把 Apps Script 網址貼到左側欄位後按「連接」。'})));
+  if (!TC.pin){
+    const inp = h('input',{id:'pinIn', inputmode:'numeric', maxlength:'8', placeholder:'4～8 位數字', 'aria-label':'老師密碼'});
+    const msg = h('p',{class:'muted'});
+    const go = async () => {
+      const v = inp.value.trim(); if (!/^\d{4,8}$/.test(v)){ msg.textContent = '請輸入 4～8 位數字。'; return; }
+      msg.textContent = '確認中…';
+      try { TC.pin = v; const r = await TC.cmd('setpin');
+        if (r && r.ok){ lsSet('mrtq_pin', v); msg.textContent = r.created ? '已設定老師密碼。' : '密碼正確。'; classPanel(panel); }
+        else { TC.pin = ''; msg.textContent = r && r.reason === 'pin' ? '密碼不對。忘記的話，到 Apps Script 執行 resetPin 後重新設定。' : '設定失敗，請確認 Apps Script 已更新為最新版並重新部署。'; } }
+      catch(e){ TC.pin = ''; msg.textContent = '連不到 Google 試算表，請確認網址。'; }
+    };
+    return panel.replaceChildren(h('div',{class:'card form'}, h('h2',{style:'margin:0', text:'輸入老師密碼'}),
+      h('p',{class:'muted', text:'第一次使用時，你輸入的數字就會成為老師密碼，之後只有知道密碼的人能出題。學生手機不需要密碼。'}),
+      h('div',{class:'pinrow'}, inp, h('button',{class:'btn', style:'width:auto', type:'button', onclick:go, text:'確定'})), msg));
+  }
+  const d = TC.d || {live:{status:'idle'}}, L = d.live;
+  const key = [d.open, L.sess, L.status, L.n, d.count, (d.dist||[]).join(','), (d.top||[]).length, TC.li, TC.qi].join('|');
+  if (key === TC.key && panel.firstChild) return; TC.key = key;
+  TC.open = Number(d.open) || 0;
+  cancelAnimationFrame(TC.raf);
+  const busy = fn => async e => { const b = e.currentTarget; b.disabled = true; try { await fn(); } catch(err){} TC.key = ''; classPanel(panel); };
+  const lvSel = h('select',{id:'tcLevel', 'aria-label':'關卡'}, LEVELS.map((lv,i) => h('option',{value:i, text:'第 ' + (i+1) + ' 關．' + lv.name})));
+  lvSel.value = TC.li; lvSel.onchange = () => { TC.setPtr(+lvSel.value, 0); TC.key=''; classPanel(panel); };
+  const qSel = h('select',{id:'tcQ', 'aria-label':'題號'}, LEVELS[TC.li].qs.map((q,i) => h('option',{value:i, text:'第 ' + (i+1) + ' 題（' + (q.srcText || q.src) + '）'})));
+  qSel.value = TC.qi; qSel.onchange = () => { TC.setPtr(TC.li, +qSel.value); TC.key=''; classPanel(panel); };
+  const hasSess = L.sess && L.status !== 'idle' && L.status !== 'end';
+  const ctl = h('div',{class:'ctl'});
+  if (!hasSess) ctl.append(h('button',{class:'btn', onclick: busy(() => TC.cmd('start')), text:'開始課堂'}));
+  else {
+    ctl.append(lvSel, qSel);
+    if (L.status !== 'question') ctl.append(h('button',{class:'btn', onclick: busy(async () => { const q = LEVELS[TC.li].qs[TC.qi]; await TC.cmd('question', {li:TC.li, qi:TC.qi, a:q.a+1, src:q.src}); TC.advance(); }), text:'出這題'}));
+    else ctl.append(h('button',{class:'btn', onclick: busy(() => TC.cmd('reveal')), text:'公布答案'}));
+    ctl.append(h('button',{class:'btn ghost', onclick: busy(() => TC.cmd('end')), text:'結束課堂'}));
+  }
+  const stage = h('div',{class:'stage-q'});
+  const topList = top => h('div',{class:'board'}, h('table',{}, h('thead',{}, h('tr',{}, ['名次','姓名','答對','得分'].map(t=>h('th',{text:t})))),
+    h('tbody',{}, (top||[]).map((r,i) => h('tr',{class: i < 3 ? 'top' + (i+1) : ''}, h('td',{class:'rank num', text:i+1}), h('td',{style:'font-weight:700', text:r.name||''}), h('td',{class:'num', style:'font-size:20px', text:r.ok}), h('td',{class:'num', style:'font-size:24px;font-weight:700', text:r.pts}))))));
+  if (!L.sess || L.status === 'idle' || L.status === 'end'){
+    if (L.status === 'end' && d.top && d.top.length){
+      stage.append(h('h2',{style:'margin:0', text:'課堂作答結果（共 ' + d.players + ' 人）'}), topList(d.top));
+    } else stage.append(h('h2',{style:'margin:0', text:'課堂同步作答'}),
+      h('ol',{class:'steps'}, h('li',{text:'學生掃左側 QR Code，輸入學號姓名登入。'}), h('li',{text:'按「開始課堂」，學生手機會自動切到課堂畫面。'}), h('li',{text:'選關卡與題目按「出這題」，全班同時作答 ' + SEC + ' 秒。'}), h('li',{text:'時間到自動公布答案、解說與排行；全部作答都記進「作答紀錄」。'})));
+  } else if (L.status === 'lobby'){
+    stage.append(h('h2',{style:'margin:0', text:'課堂已開始'}), h('p',{class:'muted', text:'學生登入後手機會顯示「已進入課堂」。準備好就選題目按「出這題」。'}));
+  } else {
+    const q = LEVELS[L.li].qs[L.qi], rev = L.status === 'reveal', dist = d.dist || [0,0,0,0], tot = dist.reduce((a,b)=>a+b,0);
+    const tm = h('span',{class:'bigtimer num', text: rev ? '' : SEC});
+    stage.append(
+      h('div',{class:'qhead'}, h('span',{class:'tag', text:'第 ' + L.n + ' 題．第 ' + (L.li+1) + ' 關 ' + LEVELS[L.li].name + '．' + (q.srcText || q.src)}), rev ? h('span',{class:'prog', text:'作答 ' + tot + ' 人'}) : h('span',{style:'display:flex;align-items:baseline;gap:14px'}, h('span',{class:'prog', text:'已作答 ' + (d.count||0) + ' 人'}), tm)),
+      ...qBody(q,'stage'),
+      h('div',{class:'stage-opts' + (q.img ? ' abcd' : '')}, q.o.map((t,i) => h('div',{class:'sopt' + (rev && i === q.a ? ' right' : '')},
+        h('span',{class:'barfill', style:'width:' + (rev && tot ? Math.round(100*dist[i]/tot) : 0) + '%'}),
+        h('span',{class:'k', text:KEY(q,i)}), q.img ? null : h('span',{text:t}), rev ? h('span',{class:'cnt', text:dist[i]}) : null))));
+    if (rev){
+      stage.append(h('div',{class:'explain', style:'border-color:var(--ok)'}, h('h3',{style:'color:var(--ok)', text:'解說．答對率 ' + (tot ? Math.round(100*dist[q.a]/tot) : 0) + '%'}), h('p',{text:q.e})));
+      if (d.top && d.top.length) stage.append(h('h3',{style:'margin:0', text:'目前排行'}), topList(d.top.slice(0,5)));
+    } else {
+      const loop = () => {
+        const now = Date.now() + TC.offset, left = Math.max(0, (L.endsAt - now)/1000);
+        tm.textContent = L.startedAt > now ? '準備' : Math.ceil(left); tm.classList.toggle('hurry', left <= 10);
+        if (left <= 0 && !TC.revealing){ TC.revealing = true; TC.cmd('reveal').finally(() => { TC.revealing = false; TC.key = ''; classPanel(panel); }); return; }
+        TC.raf = requestAnimationFrame(loop);
+      };
+      TC.raf = requestAnimationFrame(loop);
+    }
+  }
+  const nextTxt = hasSess && L.status !== 'question' ? h('p',{class:'muted', text:'下一題：第 ' + (TC.li+1) + ' 關第 ' + (TC.qi+1) + ' 題（' + qShort(LEVELS[TC.li].qs[TC.qi],28) + '）'}) : null;
+  const opSel = h('select',{id:'tcOpen', 'aria-label':'本週開放關卡'}, [h('option',{value:0, text:'全部開放'}), ...LEVELS.map((lv,i) => h('option',{value:i+1, text:'開放到第 ' + (i+1) + ' 關．' + lv.name}))]);
+  opSel.value = String(TC.open || 0);
+  const opMsg = h('span',{class:'muted'});
+  const weekRow = h('div',{class:'card ctl', style:'display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px'},
+    h('b',{text:'每週進度'}), opSel,
+    h('button',{class:'btn', style:'width:auto;padding:8px 18px', type:'button', onclick: busy(async () => { const r = await TC.cmd('open', {n: +opSel.value}); if (r && r.ok){ TC.d = Object.assign({}, TC.d, {open: r.open}); } }), text:'儲存'}),
+    h('span',{class:'muted', text: TC.open ? '學生目前最多可以玩到第 ' + TC.open + ' 關。' : '目前全部關卡都開放。'}), opMsg);
+  panel.replaceChildren(h('div',{style:'display:flex;flex-direction:column;gap:12px'}, weekRow, ctl, nextTxt, stage));
+}
+function statsPanel(panel, st){
+  if (!Store.api) return panel.replaceChildren(h('div',{class:'board'}, h('div',{class:'empty', text:'練習紀錄存在 Google 試算表：把 Apps Script 網址貼到左側欄位後按「連接」。'})));
+  if (!st) return panel.replaceChildren(h('div',{class:'board'}, h('div',{class:'empty', text:'讀取練習紀錄中…'})));
+  if (!st.total) return panel.replaceChildren(h('div',{class:'board'}, h('div',{class:'empty', text:'還沒有作答紀錄。學生每答一題（自主練習或課堂同步）都會記在試算表的「作答紀錄」工作表。'})));
+  const qmap = {}; LEVELS.forEach((L,li) => L.qs.forEach((q,qi) => { qmap[q.src] = {li, q}; }));
+  const pct = (ok,n) => n ? Math.round(100*ok/n) : 0;
+  const bar = (ok,n) => h('div',{class:'acc' + (pct(ok,n) < 50 ? ' low' : '')}, h('span',{class:'t'}, h('i',{style:'width:' + pct(ok,n) + '%'})), h('span',{class:'num', style:'font-size:18px;width:44px', text:pct(ok,n) + '%'}));
+  const qs = st.questions.slice().sort((a,b) => pct(a.ok,a.n) - pct(b.ok,b.n) || b.n - a.n);
+  const ss = st.students.slice().sort((a,b) => b.last - a.last);
+  const fmt = t => { if (!t) return ''; const d = new Date(+t); return (d.getMonth()+1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+  panel.replaceChildren(h('div',{style:'display:flex;flex-direction:column;gap:16px'},
+    h('p',{class:'muted', text:'共 ' + st.total + ' 筆作答紀錄（每 20 秒更新）。完整明細在 Google 試算表的「作答紀錄」工作表。'}),
+    h('h3',{style:'margin:0', text:'最常答錯的題目'}),
+    h('div',{class:'board'}, h('table',{}, h('thead',{}, h('tr',{}, ['出處','關卡','題目','作答次數','答對率'].map(t=>h('th',{text:t})))),
+      h('tbody',{}, qs.slice(0,15).map(r => { const m = qmap[r.src]; return h('tr',{}, h('td',{class:'num', text:r.src}), h('td',{text: m ? LEVELS[m.li].name : ''}), h('td',{class:'qshort', text: m ? qShort(m.q,40) : ''}), h('td',{class:'num', style:'font-size:18px', text:r.n}), h('td',{}, bar(r.ok,r.n))); })))),
+    h('h3',{style:'margin:0', text:'學生練習情形'}),
+    h('div',{class:'board'}, h('table',{}, h('thead',{}, h('tr',{}, ['學生','作答題數','其中課堂','答對率','平均秒數','總得分','最後作答'].map(t=>h('th',{text:t})))),
+      h('tbody',{}, ss.map(r => h('tr',{}, h('td',{}, h('div',{style:'font-weight:700', text:r.name||''}), h('div',{class:'muted', style:'font-size:13px', text:r.sid})), h('td',{class:'num', style:'font-size:18px', text:r.n}), h('td',{class:'num', style:'font-size:18px', text:r.cls}), h('td',{}, bar(r.ok,r.n)), h('td',{class:'num', style:'font-size:18px', text: r.n ? (Math.round(10*(r.secs||0)/r.n)/10) + ' 秒' : '–'}), h('td',{class:'num', style:'font-size:18px', text: r.pts || 0}), h('td',{class:'num', text:fmt(r.last)}))))))));
+}
+
+/* ---------- teacher board ---------- */
+function studentLink(){
+  const saved = lsGet('mrtq_link');
+  if (saved) return saved;
+  if (Store.mode === 'gas' && Store.appUrl) return Store.appUrl;
+  if (/^https?:/.test(location.protocol) && !/claudeusercontent|claude\.ai/.test(location.host) && location.protocol === 'https:'){
+    const base = location.origin + location.pathname;
+    return (Store.api && !window.MRTQ_API) ? base + '?api=' + encodeURIComponent(Store.api) : base;
+  }
+  if (ARTIFACT_URL.startsWith('https://')) return ARTIFACT_URL;
+  return location.href.split('#')[0];
+}
+function qrSvg(text){
+  try {
+    const qr = qrcode(0, 'M'); qr.addData(unescape(encodeURIComponent(text))); qr.make();
+    const n = qr.getModuleCount(); let p = '';
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++) if (qr.isDark(r,c)) p += 'M'+c+' '+r+'h1v1h-1z';
+    return '<svg viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges" role="img" aria-label="學生進入遊戲的 QR Code"><rect width="'+n+'" height="'+n+'" fill="#fff"/><path d="'+p+'" fill="#2C2D2F"/></svg>';
+  } catch(e){ return '<p style="color:#333;font-size:14px">QR Code 載入失敗，請直接分享下方連結。</p>'; }
+}
+function apiBox(){
+  if (Store.mode === 'gas' || Store.mode === 'db' || window.MRTQ_API) return null;
+  const inp = h('input',{id:'apiIn', 'aria-label':'Google 試算表網址', placeholder:'貼上 Apps Script 網頁應用程式網址', value: Store.api || ''});
+  const msg = h('div',{class:'muted', style:'font-size:12px;text-align:left', text: Store.api ? '已連接 Google 試算表。' : '尚未連接排行榜：貼上 Apps Script 部署網址（https://script.google.com/macros/s/…/exec）後按「連接」。'});
+  const go = () => { const v = inp.value.trim(); if (!/^https:\/\/script\.google\.com\//.test(v)){ msg.textContent = '網址要以 https://script.google.com/ 開頭。'; return; } lsSet('mrtq_api', v); lsSet('mrtq_link', null); location.reload(); };
+  return h('div',{style:'width:100%;display:flex;flex-direction:column;gap:6px'}, h('div',{class:'linkedit'}, inp, h('button',{type:'button', onclick:go, text:'連接'})), msg);
+}
+function teacherScreen(){
+  document.body.classList.add('teacher');
+  $('#barTitle').textContent = '教師簡報版｜數理邏輯闖關排行榜';
+  $('#coinPill').hidden = true;
+  const link = studentLink();
+  const qrbox = h('div',{class:'qrbox'}); qrbox.innerHTML = qrSvg(link);
+  const urlText = h('div',{class:'url', text:link});
+  const linkIn = h('input',{id:'linkIn', 'aria-label':'學生連結', value:link});
+  const setLink = () => { const v = linkIn.value.trim(); if (!/^https:\/\//.test(v)) return; lsSet('mrtq_link', v); qrbox.innerHTML = qrSvg(v); urlText.textContent = v; };
+  const tStats = h('div',{class:'tstats'});
+  const live = h('span',{class:'live'}, h('i'), '同步中');
+  const panel = h('div');
+  let rows = [], view = lsGet('mrtq_tview') || 'rank', stats = null;
+  const TABS = [['rank','進關排行'],['class','課堂同步'],['stats','練習紀錄'],['wall','心得牆']];
+  const tabEls = TABS.map(([v,t]) => h('button',{class:'tab', role:'tab', 'aria-selected': String(v === view), text:t, onclick: () => { view = v; lsSet('mrtq_tview', v); tabEls.forEach((b,i) => b.setAttribute('aria-selected', String(TABS[i][0] === v))); TC.key = ''; render(); if (v === 'stats') pullStats(); }}));
+  const pullStats = () => { if (Store.api) apiGet({action:'stats'}).then(r => { stats = r; if (view === 'stats') render(); }).catch(()=>{}); };
+  const stageName = r => r.hired ? (r.level >= LEVELS.length ? (r.noteDone ? 'OJT 結訓．已交心得' : 'OJT 結訓') : '已錄用．在職 OJT 中') : (r.level >= LEVELS.length ? '最後補考中' : (r.level ? '通過「' + LEVELS[r.level-1].name + '」' : '報名完成'));
+  let showAll = false;
+  function render(){
+    const n = rows.length, done = rows.filter(r=>r.hired).length, avg = n ? Math.round(rows.reduce((s,r)=>s+(+r.coins||0),0)/n) : 0, notes = rows.filter(r=>r.noteDone).length;
+    tStats.replaceChildren(
+      h('div',{class:'tstat'}, h('b',{class:'num', text:n}), h('span',{text:'應試人數'})),
+      h('div',{class:'tstat'}, h('b',{class:'num', text:done}), h('span',{text:'正式錄用'})),
+      h('div',{class:'tstat'}, h('b',{class:'num', text:avg}), h('span',{text:'平均金幣'})),
+      h('div',{class:'tstat'}, h('b',{class:'num', text:notes}), h('span',{text:'已交心得'})));
+    if (view === 'class') return classPanel(panel);
+    if (view === 'stats') return statsPanel(panel, stats);
+    if (view === 'rank'){
+      if (!n){ panel.replaceChildren(h('div',{class:'board'}, h('div',{class:'empty', text:'還沒有學生報名。請學生掃描左側 QR Code，輸入學號與姓名後開始闖關，排行會自動出現在這裡。'}))); return; }
+      const sorted = rows.slice().sort((a,b)=> (b.level - a.level) || ((+b.coins||0) - (+a.coins||0)) || ((+a.updatedAt||0) - (+b.updatedAt||0)));
+      const TOP = 10, shown = showAll ? sorted : sorted.slice(0, TOP);
+      const tb = h('tbody',{}, shown.map((r,i) => {
+        const pips = h('div',{class:'pips'});
+        LEVELS.forEach((_,k) => { if (k) pips.append(h('span',{class:'seg' + (k < r.level ? ' on' : '')})); pips.append(h('span',{class:'pip' + (k < r.level ? ' on' : ''), title: LEVELS[k].name})); });
+        return h('tr',{class: i < 3 ? 'top' + (i+1) : ''},
+          h('td',{class:'rank num', text:i+1}),
+          h('td',{}, h('div',{style:'font-weight:700', text:r.name || ''}), h('div',{class:'muted', style:'font-size:13px', text:r.sid || ''})),
+          h('td',{}, pips),
+          h('td',{class:'stage' + (r.hired ? ' hired' : ''), text: stageName(r)}),
+          h('td',{class:'num', style:'font-size:24px;font-weight:700'}, h('span',{style:'display:inline-flex;align-items:center;gap:6px'}, coinIcon(), String(+r.coins||0))),
+          h('td',{class:'num', style:'font-size:20px', text: (r.answered ? Math.round(100*(+r.correct||0)/r.answered) : 0) + '%'}));
+      }));
+      const more = sorted.length > TOP ? h('div',{style:'display:flex;justify-content:space-between;align-items:center;padding:12px 16px'},
+        h('span',{class:'muted', text: showAll ? '顯示全部 ' + sorted.length + ' 人' : '顯示前 ' + TOP + ' 名（共 ' + sorted.length + ' 人）'}),
+        h('button',{class:'btn ghost', style:'width:auto;padding:8px 16px', onclick: () => { showAll = !showAll; render(); }, text: showAll ? '只看前 ' + TOP + ' 名' : '顯示全部'})) : null;
+      panel.replaceChildren(h('div',{class:'board'}, h('table',{}, h('thead',{}, h('tr',{}, ['名次','學生','進度（' + LEVELS.length + ' 關）','目前階段','金幣','首答正確率'].map(t=>h('th',{text:t})))), tb), more));
+    } else {
+      const ns = rows.filter(r=>r.noteDone && r.note).sort((a,b)=>(+b.updatedAt||0)-(+a.updatedAt||0));
+      panel.replaceChildren(ns.length ? h('div',{class:'wall'}, ns.map(r => h('div',{class:'note'}, h('b',{text:(r.name||'') + '．' + (r.sid||'')}), h('p',{text:String(r.note)})))) : h('div',{class:'board'}, h('div',{class:'empty', text:'學生完成全部關卡並送出心得後，心得會顯示在這裡。'})));
+    }
+  }
+  const modeNote = { api:'資料來源：Google 試算表（每 5 秒更新）', gas:'資料來源：Google 試算表（每 5 秒更新）', db:'資料來源：共享資料庫（即時更新）', local:'單機模式：只顯示這台裝置上的紀錄' }[Store.mode];
+  show(h('div',{class:'tgrid'},
+    h('div',{class:'qrcard'},
+      h('img',{class:'logo', src:LOGO, alt:'遊戲標誌'}),
+      h('h2',{style:'margin:0;font-size:24px', text:'掃描 QR Code 開始闖關'}),
+      qrbox, urlText,
+      h('ol',{class:'steps'}, h('li',{text:'用手機相機掃描 QR Code'}), h('li',{text:'輸入學號與姓名，按「報名應試」'}), h('li',{text:LEVELS.length + ' 關每題 ' + SEC + ' 秒，答錯下一關補考'}), h('li',{text:'全部通過並寫心得，最多 100 金幣'}), h('li',{text:'老師開始「課堂同步」時，手機會自動跟著出題'})),
+      h('div',{class:'linkedit'}, linkIn, h('button',{type:'button', onclick:setLink, text:'更新 QR'})),
+      apiBox(),
+      h('div',{class:'credits', style:'width:100%'}, h('div',{}, '手機遊戲設計者：', h('b',{text:'陳瑞峰'})), h('div',{}, '題庫來源：', h('b',{text:'台北捷運公司考古題'})))),
+    h('div',{style:'display:flex;flex-direction:column;gap:16px;min-width:0'},
+      tStats,
+      h('div',{style:'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap'}, h('div',{class:'tabs', role:'tablist', style:'flex-wrap:wrap'}, tabEls), h('span',{class:'live'}, live, h('span',{text:'｜' + modeNote}))),
+      panel)));
+  render();
+  if (Store.api){
+    TC.poll().then(() => { if (view === 'class') render(); });
+    setInterval(() => { if (view === 'class') TC.poll().then(render); }, 1500);
+    setInterval(() => { if (view === 'stats') pullStats(); }, 20000);
+  }
+  Store.watch((data, err) => {
+    if (data){ rows = data.filter(r => r && r.id); live.lastChild.textContent = '同步中'; if (view !== 'class') render(); }
+    else live.lastChild.textContent = err === 'slow' ? '等待資料…' : '連線中斷，請重新整理';
+  });
+}
+
+/* ---------- boot ---------- */
+drawMute();
+const STORE_NOTES = { api:'成績會即時上傳到老師的排行榜。', gas:'成績會即時上傳到老師的排行榜。', db:'成績會即時上傳到老師的排行榜。', local:'目前為單機模式，成績只存在這支手機。' };
+const earlyTeacher = location.hash === '#teacher' || new URLSearchParams(location.search).get('mode') === 'teacher';
+if (earlyTeacher) show(h('div',{class:'empty', text:'排行榜載入中…'})); else homeScreen();
+Store.init().then(() => {
+  window.__storeReady = true;
+  const note = document.querySelector('.store-note'); if (note) note.textContent = STORE_NOTES[Store.mode];
+  if (earlyTeacher) return teacherScreen();
+  if (Store.mode === 'gas' && google.script.url) google.script.url.getLocation(loc => { const p = loc.parameter || {}; if (p.mode === 'teacher') teacherScreen(); });
+  if (S){ persist(); Live.start(); }
+  Outbox.flush();
+  if (!Store.api && !earlyTeacher && !S){ const e = document.querySelector('.err'); if (e){ e.textContent = '還沒連上老師的成績試算表，請通知老師。'; e.hidden = false; } }
+});
+window.addEventListener('hashchange', () => { if (location.hash === '#teacher') teacherScreen(); else { document.body.classList.remove('teacher'); route(); } });
+</script>
+
+</body></html>
